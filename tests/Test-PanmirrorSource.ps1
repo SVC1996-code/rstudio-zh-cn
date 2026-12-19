@@ -2,19 +2,38 @@
 param(
     [string]$Version = '2026.08.1+195',
     [string]$SourceRoot,
-    [string]$OriginalSourceMap
+    [string]$OriginalSourceMap,
+    [string]$RebuiltBundle
 )
 
 Set-StrictMode -Version Latest
 $ErrorActionPreference = 'Stop'
 . (Join-Path $PSScriptRoot '../src/RStudioZhCn.Common.ps1')
 $registry = Read-JsonFile -Path (Join-Path (Get-VersionDirectory -Version $Version) 'panmirror-source.json')
-if ($registry.schemaVersion -ne 1 -or $registry.commit -notmatch '^[a-f0-9]{40}$' -or
-    $registry.repository -ne 'https://github.com/quarto-dev/quarto' -or
-    $registry.archiveUrl -ne "https://api.github.com/repos/quarto-dev/quarto/zipball/$($registry.commit)") {
+if ($registry.commit -cnotmatch '^[a-f0-9]{40}$' -or
+    $registry.repository -cne 'https://github.com/quarto-dev/quarto' -or
+    $registry.schemaVersion -notin @(1,2) -or $registry.patches.Count -eq 0) {
     throw 'Invalid pinned Panmirror source registry.'
 }
-foreach ($field in @('archiveSha256','yarnLockSha256','originalBundleSha256','originalSourceMapSha256')) {
+$hashes = @('archiveSha256','originalBundleSha256')
+if ($registry.schemaVersion -eq 2) {
+    if ($registry.archiveUrl -cne "https://codeload.github.com/quarto-dev/quarto/zip/$($registry.commit)" -or
+        $registry.archiveDirectory -cne "quarto-$($registry.commit)" -or
+        $registry.sourceEvidence.method -cne 'unmodified-bundle-sha256' -or $OriginalSourceMap) {
+        throw 'Invalid pinned npm Panmirror source or evidence method.'
+    }
+    $lockName = 'package-lock.json'
+    $lockHash = $registry.packageLockSha256
+    $hashes += 'packageLockSha256'
+} else {
+    if ($registry.archiveUrl -cne "https://api.github.com/repos/quarto-dev/quarto/zipball/$($registry.commit)" -or $RebuiltBundle) {
+        throw 'Invalid pinned Yarn Panmirror source or evidence method.'
+    }
+    $lockName = 'yarn.lock'
+    $lockHash = $registry.yarnLockSha256
+    $hashes += @('yarnLockSha256','originalSourceMapSha256')
+}
+foreach ($field in $hashes) {
     if ($registry.$field -notmatch '^[A-F0-9]{64}$') { throw "Invalid Panmirror hash: $field" }
 }
 $texts = @{}
@@ -37,8 +56,13 @@ foreach ($patch in $registry.patches) {
     }
 }
 if ($SourceRoot) {
-    if ((Get-Sha256 (Join-Path $SourceRoot 'yarn.lock')) -ne $registry.yarnLockSha256) {
-        throw 'Panmirror yarn.lock changed.'
+    if ((Get-Sha256 (Join-Path $SourceRoot $lockName)) -ne $lockHash) {
+        throw "Panmirror $lockName changed."
+    }
+}
+if ($RebuiltBundle) {
+    if (-not $SourceRoot -or (Get-Sha256 $RebuiltBundle) -ne $registry.originalBundleSha256) {
+        throw 'Unmodified Panmirror rebuild differs from the official Windows bundle.'
     }
 }
 if ($SourceRoot -and $OriginalSourceMap) {

@@ -23,7 +23,7 @@ $sourcePatches = @(Read-JsonFile -Path (Join-Path $translationRoot 'source-patch
 $policyMap = Get-TranslationPolicyMap (Read-JsonFile -Path (Join-Path $translationRoot 'translation-policy.json'))
 
 $decisionPath = Join-Path $translationRoot 'review-decisions.json'
-$decisionMap = @{}
+$decisionMap = [hashtable]::new([StringComparer]::Ordinal)
 if (Test-Path -LiteralPath $decisionPath -PathType Leaf) {
     $decisionDocument = Read-JsonFile -Path $decisionPath
     foreach ($decision in @($decisionDocument.decisions)) {
@@ -113,7 +113,7 @@ foreach ($chineseFile in Get-ChildItem -LiteralPath $gwtRoot -Filter '*_zh_CN.pr
         }
     }
     $chinese = ConvertFrom-JavaProperties -Path $chineseFile.FullName
-    foreach ($key in @($english.Keys + $chinese.Keys | Sort-Object -Unique)) {
+    foreach ($key in @($english.Keys + $chinese.Keys | Sort-Object -CaseSensitive -Unique)) {
         $hasEnglish = $english.Contains($key)
         $hasChinese = $chinese.Contains($key)
         $englishValue = if ($hasEnglish) { [string]$english[$key] } else { '' }
@@ -131,7 +131,7 @@ $electronEnglishPath = Join-Path $SourceRoot 'src\node\desktop\src\assets\locale
 $electronChinesePath = Join-Path $overlayRoot 'src\node\desktop\src\assets\locales\zh-CN.json'
 $electronEnglish = Get-JsonLeafMap -Object (Read-JsonFile -Path $electronEnglishPath)
 $electronChinese = Get-JsonLeafMap -Object (Read-JsonFile -Path $electronChinesePath)
-foreach ($key in @($electronEnglish.Keys + $electronChinese.Keys | Sort-Object -Unique)) {
+foreach ($key in @($electronEnglish.Keys + $electronChinese.Keys | Sort-Object -CaseSensitive -Unique)) {
     $hasEnglish = $electronEnglish.ContainsKey($key)
     $hasChinese = $electronChinese.ContainsKey($key)
     Add-ProvenanceRecord `
@@ -143,7 +143,7 @@ foreach ($key in @($electronEnglish.Keys + $electronChinese.Keys | Sort-Object -
 $sourceFiles++
 
 foreach ($context in $policyMap.Keys) {
-    if ($context -notin $records.context) { throw "Stale translation policy context: $context" }
+    if ($context -cnotin $records.context) { throw "Stale translation policy context: $context" }
 }
 $validStatuses = @('translated', 'reviewed', 'allowed-english', 'needs-review', 'missing')
 $counts = [ordered]@{}

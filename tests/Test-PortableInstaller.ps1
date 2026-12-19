@@ -92,6 +92,9 @@ try {
         Check ($paths.SourcePath -eq $source) 'manual source validation and destination selection'
         function Read-InstallChoice { 'Q' }
         Check ($null -eq (Get-SimpleInstallPaths -Manifest $manifest -SourcePath $source -DestinationPath $destination)) 'existing destination cancel'
+        function Read-InstallChoice { 'N' }
+        $guide = (Complete-SimpleInstall -DestinationPath $destination 6>&1 | Out-String)
+        Check ($guide -match 'Tools.*Global Options.*General.*Advanced' -and $guide -match 'User Interface Language') 'completion guide includes the advanced language selector'
         $manifest.productVersion='wrong'
         Check (-not (Test-FriendlyOfficial -Path $source -Manifest $manifest)) 'friendly version rejection'
     }

@@ -100,19 +100,32 @@ $installed = [ordered]@{}
 foreach ($item in $manifest.toolchain) {
     $archive = Get-VerifiedDownload -Item $item
     $installed[[string]$item.name] = Expand-ToolArchive -Item $item -Archive $archive
+    if ($item.name -eq 'gwt' -and $item.PSObject.Properties.Name -contains 'sdkJars') {
+        # Match dependencies/windows/install-dependencies.cmd: Ant checks this
+        # directory against the GWT build named by dependencies/common/install-gwt.
+        if ($item.version -cnotmatch '^[0-9]+[.][0-9]+[.][0-9]+-[a-z0-9-]+$') { throw 'Invalid GWT build name.' }
+        foreach ($jar in @('gwt/gwt-rstudio/gwt-dev.jar','gwt/gwt-rstudio/gwt-user.jar')) {
+            if ((Get-Sha256 (Join-Path $installed.gwt $jar)) -ne $item.sdkJars.$jar) {
+                throw "Installed GWT SDK does not match the verified archive: $jar"
+            }
+        }
+        New-Item -ItemType Directory -Path (Join-Path $installed.gwt $item.version) -Force | Out-Null
+    }
 }
 
 $nodeRoot = [string]$installed.node
+$editor = Read-JsonFile (Join-Path (Get-VersionDirectory -Version $Version) 'panmirror-source.json')
+$usesNpm = $editor.schemaVersion -eq 2
 $corepack = Join-Path $nodeRoot 'corepack.cmd'
 $yarn = Join-Path $nodeRoot 'yarn.cmd'
-if (Test-Path -LiteralPath $corepack -PathType Leaf) {
+if (-not $usesNpm -and (Test-Path -LiteralPath $corepack -PathType Leaf)) {
     $env:COREPACK_HOME = Join-Path $ToolsRoot 'corepack'
     $env:npm_config_cache = Join-Path $ToolsRoot 'npm-cache'
     New-Item -ItemType Directory -Path $env:COREPACK_HOME, $env:npm_config_cache -Force | Out-Null
     Invoke-Checked -FilePath $corepack -ArgumentList @('enable') -WorkingDirectory $nodeRoot
     Invoke-Checked -FilePath $corepack -ArgumentList @('prepare', 'yarn@1.22.22', '--activate') -WorkingDirectory $nodeRoot
 }
-if (-not (Test-Path -LiteralPath $yarn -PathType Leaf)) {
+if (-not $usesNpm -and -not (Test-Path -LiteralPath $yarn -PathType Leaf)) {
     throw "Yarn was not activated under the portable Node directory: $nodeRoot"
 }
 
@@ -128,7 +141,16 @@ $toolLock = [ordered]@{
             archiveSHA256 = Get-Sha256 -Path (Join-Path $DownloadRoot ([string]$_.fileName))
         }
     })
-    yarn = [ordered]@{ version = '1.22.22'; executable = $yarn }
+}
+if ($usesNpm) {
+    $npm = Join-Path $nodeRoot 'npm.cmd'
+    $npmPackage = Read-JsonFile (Join-Path $nodeRoot 'node_modules/npm/package.json')
+    if (-not (Test-Path -LiteralPath $npm -PathType Leaf) -or $npmPackage.version -ne $manifest.npmVersion) {
+        throw 'Portable npm does not match the pinned Node distribution.'
+    }
+    $toolLock.npm = [ordered]@{ version = $npmPackage.version; executable = $npm }
+} else {
+    $toolLock.yarn = [ordered]@{ version = '1.22.22'; executable = $yarn }
 }
 Write-JsonFile -Path (Join-Path $ToolsRoot 'rstudio-zh-cn-toolchain.json') -Value $toolLock
 $toolLock

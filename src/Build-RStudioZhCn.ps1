@@ -35,6 +35,18 @@ Assert-DescendantPath -Path $InstallerRoot -Parent $paths.InstallersRoot | Out-N
 
 $manifest = Get-VersionManifest -Version $Version
 Assert-OfficialRStudio -RStudioRoot $OriginalRStudioRoot -Manifest $manifest | Out-Null
+$rendererPages = @()
+if ($manifest.PSObject.Properties.Name -contains 'electronRendererPages') {
+    $rendererPages = @($manifest.electronRendererPages)
+    if (($rendererPages | Sort-Object) -join ',' -cne 'choose_r,connect_window,error_window,loading_window') {
+        throw 'Unexpected Electron startup renderer list.'
+    }
+    foreach ($page in $rendererPages) {
+        if ($manifest.criticalFiles.PSObject.Properties.Name -cnotcontains "resources/app/.webpack/renderer/$page/index.js") {
+            throw "Missing original renderer hash for $page"
+        }
+    }
+}
 $translationRoot = Join-Path (Get-VersionDirectory -Version $Version) ''
 $overlayRoot = Join-Path $translationRoot 'upstream'
 $patchDefinitions = Read-JsonFile -Path (Join-Path $translationRoot 'source-patches.json')
@@ -56,8 +68,15 @@ if (-not (Test-Path -LiteralPath $toolLockPath -PathType Leaf)) {
     throw "Portable toolchain lock is missing: $toolLockPath"
 }
 $toolLock = Read-JsonFile -Path $toolLockPath
+if ($toolLock.version -ne $Version) { throw 'The toolchain lock belongs to another RStudio version.' }
 $tools = @{}
-foreach ($tool in $toolLock.tools) { $tools[[string]$tool.name] = [string]$tool.root }
+foreach ($tool in $toolLock.tools) {
+    $pinned = @($manifest.toolchain | Where-Object name -eq $tool.name)
+    if ($pinned.Count -ne 1 -or $pinned[0].sha256 -ne $tool.archiveSHA256 -or $pinned[0].version -ne $tool.version) {
+        throw "Toolchain lock mismatch: $($tool.name)"
+    }
+    $tools[[string]$tool.name] = [string]$tool.root
+}
 foreach ($required in @('jdk', 'ant', 'node', 'gwt')) {
     if (-not $tools.ContainsKey($required) -or -not (Test-Path -LiteralPath $tools[$required] -PathType Container)) {
         throw "Portable tool is missing: $required"
@@ -91,44 +110,59 @@ if (-not $isResume) {
     throw "Resume source directory is missing: $buildSource"
 }
 
-function Convert-Newlines {
-    param([string]$Value, [string]$Newline)
-    ($Value -replace "`r`n|`r|`n", $Newline)
-}
-
+# A later patch can consume an earlier replacement. Replay the same ordered
+# edits on resume and compare the final bytes, never individual substrings.
 $appliedPatches = [Collections.Generic.List[object]]::new()
+$replayed = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+$finalDigests = [Collections.Generic.Dictionary[string,string]]::new([StringComparer]::Ordinal)
+$utf8 = [Text.UTF8Encoding]::new($false)
 foreach ($definition in $patchDefinitions) {
-    $target = Join-Path $buildSource ([string]$definition.path).Replace('/', '\')
+    $relative = ([string]$definition.path).Replace('/', '\')
+    $target = Join-Path $buildSource $relative
     if (-not (Test-Path -LiteralPath $target -PathType Leaf)) { throw "Patch target missing: $target" }
-    $text = [IO.File]::ReadAllText($target)
-    $newline = if ($text.Contains("`r`n")) { "`r`n" } else { "`n" }
-    $find = Convert-Newlines -Value ([string]$definition.find) -Newline $newline
-    $replace = Convert-Newlines -Value ([string]$definition.replace) -Newline $newline
-    $occurrences = [regex]::Matches($text, [regex]::Escape($find)).Count
     if ($isResume) {
-        $replacementOccurrences = [regex]::Matches($text, [regex]::Escape($replace)).Count
-        if ($replacementOccurrences -lt [int]$definition.expectedOccurrences) {
-            throw "Previously applied patch is missing during resume: $($definition.path)"
+        if (-not $replayed.ContainsKey($relative)) {
+            $replayed[$relative] = [IO.File]::ReadAllText((Join-Path $SourceRoot $relative))
         }
+        $text = $replayed[$relative]
     } else {
-        if ($occurrences -ne [int]$definition.expectedOccurrences) {
-            throw "Patch occurrence mismatch for $($definition.path): expected $($definition.expectedOccurrences), found $occurrences"
-        }
-        $updated = $text.Replace($find, $replace)
-        [IO.File]::WriteAllText($target, $updated, [Text.UTF8Encoding]::new($false))
+        $text = [IO.File]::ReadAllText($target)
+    }
+    $updated = Invoke-ExactLocaleSourcePatch -Text $text -Patch $definition -Context $definition.path
+    if ($isResume) {
+        $replayed[$relative] = $updated
+        $stream = [IO.MemoryStream]::new($utf8.GetBytes($updated))
+        try { $digest = (Get-FileHash -InputStream $stream -Algorithm SHA256).Hash }
+        finally { $stream.Dispose() }
+        $finalDigests[$relative] = $digest
+    } else {
+        [IO.File]::WriteAllText($target, $updated, $utf8)
+        $digest = Get-Sha256 -Path $target
     }
     $appliedPatches.Add([pscustomobject]@{
         Path = [string]$definition.path
-        Occurrences = if ($isResume) { [int]$definition.expectedOccurrences } else { $occurrences }
-        SHA256 = Get-Sha256 -Path $target
+        Occurrences = [int]$definition.expectedOccurrences
+        SHA256 = $digest
     })
 }
+foreach ($relative in $replayed.Keys) {
+    $target = Join-Path $buildSource $relative
+    if ((Get-Sha256 -Path $target) -cne $finalDigests[$relative]) {
+        throw "Patched source differs from replay during resume: $relative"
+    }
+}
+$replayed.Clear()
 
 $overlayFiles = @(Get-ChildItem -LiteralPath $overlayRoot -File -Recurse -Force)
-if (-not $isResume) {
-    foreach ($file in $overlayFiles) {
-        $relative = $file.FullName.Substring($overlayRoot.Length).TrimStart('\')
-        $destination = Join-Path $buildSource $relative
+foreach ($file in $overlayFiles) {
+    $relative = $file.FullName.Substring($overlayRoot.Length).TrimStart('\')
+    $destination = Join-Path $buildSource $relative
+    if ($isResume) {
+        if (-not (Test-Path -LiteralPath $destination -PathType Leaf) -or
+            (Get-Sha256 -Path $destination) -cne (Get-Sha256 -Path $file.FullName)) {
+            throw "Locale overlay differs during resume: $relative"
+        }
+    } else {
         New-Item -ItemType Directory -Path (Split-Path -Parent $destination) -Force | Out-Null
         Copy-Item -LiteralPath $file.FullName -Destination $destination -Force
     }
@@ -194,6 +228,10 @@ try {
 
     if (-not $SkipElectron) {
         $desktopSource = Join-Path $buildSource 'src\node\desktop'
+        if ($manifest.PSObject.Properties.Name -contains 'desktopPackageLockSha256' -and
+            (Get-Sha256 (Join-Path $desktopSource 'package-lock.json')) -ne $manifest.desktopPackageLockSha256) {
+            throw 'Desktop package-lock.json does not match the pinned version.'
+        }
         $officialNativeRoot = Join-Path $OriginalRStudioRoot 'resources\app\.webpack\main\native_modules'
         $sourceNativeRoot = Join-Path $desktopSource 'src\native'
         New-Item -ItemType Directory -Path $sourceNativeRoot -Force | Out-Null
@@ -244,6 +282,10 @@ const { WebpackPlugin } = require(path.join(
   plugin.init(sourceRoot);
   plugin.isProd = true;
   await plugin.compileMain();
+  if (process.argv[4] === 'with-renderers') {
+    // The startup windows import i18n-manager and bundle the locale JSON.
+    await plugin.compileRenderers();
+  }
   const builtMain = path.join(sourceRoot, '.webpack', 'main', 'index.js');
   if (!fs.existsSync(builtMain)) {
     throw new Error(`Electron Forge did not produce ${builtMain}`);
@@ -254,9 +296,22 @@ const { WebpackPlugin } = require(path.join(
   process.exitCode = 1;
 });
 '@
+        $rendererMode = if ($rendererPages.Count) { 'with-renderers' } else { 'main-only' }
         Invoke-Checked -FilePath (Join-Path $tools.node 'node.exe') -WorkingDirectory $desktopSource -ArgumentList @(
-            $webpackRunner, $desktopSource, $electronOutput
+            $webpackRunner, $desktopSource, $electronOutput, $rendererMode
         )
+        if ($rendererPages.Count) {
+            Invoke-Checked -FilePath (Join-Path $tools.node 'node.exe') -WorkingDirectory $desktopSource -ArgumentList @(
+                (Join-Path $PSScriptRoot '..\tests\electron-build-info.cjs'),
+                (Join-Path $OriginalRStudioRoot 'resources\app\.webpack\main\index.js'),
+                (Join-Path $electronOutput 'index.js'), (Join-Path $translationRoot 'version.json')
+            )
+            $builtRenderers = Join-Path $desktopSource '.webpack\renderer'
+            Invoke-Checked -FilePath (Join-Path $tools.node 'node.exe') -WorkingDirectory $desktopSource -ArgumentList @(
+                (Join-Path $PSScriptRoot '..\tests\electron-renderer-locales.cjs'),
+                $builtRenderers, (Split-Path -Parent $electronChinese)
+            )
+        }
     }
 } finally {
     $env:PATH = $oldPath
@@ -289,6 +344,11 @@ if (-not $SkipElectron) {
     Copy-Item -LiteralPath $mainIndex -Destination (Join-Path $mainDestination 'index.js') -Force
     Copy-Item -LiteralPath $electronChinese -Destination (Join-Path $mainLocaleDestination 'zh-CN.json') -Force
     Copy-Item -LiteralPath $electronChinese -Destination (Join-Path $rendererLocaleDestination 'zh-CN.json') -Force
+    foreach ($page in $rendererPages) {
+        $pageDestination = Join-Path $stagePatch "resources\app\.webpack\renderer\$page"
+        New-Item -ItemType Directory -Path $pageDestination -Force | Out-Null
+        Copy-Item -LiteralPath (Join-Path $builtRenderers "$page\index.js") -Destination $pageDestination -Force
+    }
 }
 
 $schemaSource = Join-Path $buildSource 'src\cpp\session\resources\schema\user-prefs-schema.json'
@@ -324,10 +384,19 @@ if ($panmirrorReport.status -ne 'BUILD_PASS_RUNTIME_REVIEW_REQUIRED' -or
     $panmirrorReport.sourceMapSHA256 -ne (Get-Sha256 "$panmirrorBundle.map")) {
     throw 'Panmirror build evidence or output hashes do not match the source registry.'
 }
+if ($panmirrorRegistry.schemaVersion -eq 2 -and (
+    $panmirrorReport.unmodifiedBundleSHA256 -ne $panmirrorRegistry.originalBundleSha256 -or
+    $panmirrorReport.packageLockSHA256 -ne $panmirrorRegistry.packageLockSha256 -or
+    (Get-Sha256 (Join-Path $OriginalRStudioRoot 'resources/app/www/js/panmirror/panmirror.js')) -ne $panmirrorRegistry.originalBundleSha256)) {
+    throw 'Panmirror npm baseline does not match the official bundle or lockfile.'
+}
 $panmirrorDestination = Join-Path $stagePatch 'resources/app/www/js/panmirror'
 New-Item -ItemType Directory -Path $panmirrorDestination -Force | Out-Null
 Copy-Item -LiteralPath $panmirrorBundle -Destination (Join-Path $panmirrorDestination 'panmirror.js')
-Copy-Item -LiteralPath "$panmirrorBundle.map" -Destination (Join-Path $panmirrorDestination 'panmirror.js.map')
+# The 2026.12 Windows package excludes JavaScript maps. Keep ours as local build evidence.
+if ($panmirrorRegistry.schemaVersion -eq 1) {
+    Copy-Item -LiteralPath "$panmirrorBundle.map" -Destination (Join-Path $panmirrorDestination 'panmirror.js.map')
+}
 
 $inventory = Get-RelativeFileInventory -Root $stagePatch
 $gwtPermutations = @($inventory | Where-Object { $_.Path -match '/[A-F0-9]{32}\.cache\.js$' })

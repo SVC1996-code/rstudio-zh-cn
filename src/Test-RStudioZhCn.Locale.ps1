@@ -156,6 +156,10 @@ try {
         [IO.File]::ReadAllText($_, [Text.Encoding]::UTF8)
     }))
     $required = @('zh_CN', '简体中文', '主页', '缩放图形', '助手', '项目')
+    if ($Version -eq '2026.12.0+298') {
+        $required += @('复制计算结果到剪贴板','复制控制台输出到剪贴板','嵌入锁文件',
+                       '火焰图','（无可用源代码）','隐藏耗时为零的代码行','调用栈深度')
+    }
     $missing = @($required | Where-Object {
         $literal = [string]$_
         $escaped = -join @($literal.ToCharArray() | ForEach-Object {
@@ -297,6 +301,21 @@ try {
     Add-Check '生成 JavaScript 可解析' $false $_.Exception.Message
 }
 
+if ($manifest.PSObject.Properties.Name -contains 'electronRendererPages') {
+    try {
+        $infoCheck = Join-Path $PSScriptRoot '..\tests\electron-build-info.cjs'
+        $info = & $node $infoCheck (Join-Path $OriginalPath 'resources/app/.webpack/main/index.js') `
+            $electronMain (Join-Path (Get-VersionDirectory -Version $Version) 'version.json') 2>&1
+        Add-Check 'Electron 版本与官方构建信息' ($LASTEXITCODE -eq 0) ($info -join ' ')
+        $rendererRoot = Join-Path $CandidatePath 'resources\app\.webpack\renderer'
+        $fixture = Join-Path $PSScriptRoot '..\tests\electron-renderer-locales.cjs'
+        $result = & $node $fixture $rendererRoot (Join-Path $rendererRoot 'assets\locales') 2>&1
+        Add-Check 'Electron 启动窗口实际语言切换' ($LASTEXITCODE -eq 0) ($result -join ' ')
+    } catch {
+        Add-Check 'Electron 启动窗口实际语言切换' $false $_.Exception.Message
+    }
+}
+
 try {
     $rscript = Join-Path $RRoot 'bin\Rscript.exe'
     if (-not (Test-Path -LiteralPath $rscript -PathType Leaf)) { throw "Rscript not found: $rscript" }
@@ -373,7 +392,13 @@ $markdown = @(
     ''
 )
 foreach ($check in $checks) {
-    $mark = if ($check.Passed) { 'PASS' } else { 'FAIL' }
+    $mark = if ($check.Passed) {
+        'PASS'
+    } elseif ($check.Name -eq '界面逐页人工复核' -and $UiReviewResult -eq 'Pending') {
+        'PENDING'
+    } else {
+        'FAIL'
+    }
     $markdown += "## [$mark] $($check.Name)"
     $markdown += ''
     $markdown += [string]$check.Details

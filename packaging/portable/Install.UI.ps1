@@ -111,7 +111,8 @@ function Complete-SimpleInstall {
     param([string]$DestinationPath)
     Write-Host "========================================`n安装完成`n========================================"
     Write-Host "RStudio 简体中文版已安装到：`n$DestinationPath`n官方 RStudio 未被修改。"
-    Write-Host '首次启动后，在 Tools / 工具 → Global Options / 全局选项选择简体中文并重启。'
+    Write-Host '打开 Tools / 工具 → Global Options / 全局选项 → General / 常规 → Advanced / 高级。'
+    Write-Host '在底部的 User Interface Language / 用户界面语言中选择简体中文并确认，等待界面重新加载。'
     if ((Read-InstallChoice '是否创建当前用户桌面快捷方式？[Y/N]（回车=N）' @('Y','N','Q') 'N') -eq 'Y') {
         $linkPath = Join-Path ([Environment]::GetFolderPath('Desktop')) 'RStudio 简体中文版.lnk'
         if (Test-Path -LiteralPath $linkPath) { Write-Host '同名快捷方式已存在，未覆盖。' }

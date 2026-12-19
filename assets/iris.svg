@@ -1,0 +1,88 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="1120" height="236" viewBox="0 0 1120 236" role="img" aria-labelledby="title desc" lang="zh-CN">
+  <title id="title">RStudio 简体中文</title>
+  <desc id="desc">Windows 桌面版社区汉化补丁。右侧是鸢尾花和 R 内置 iris 数据的花瓣长度、宽度散点图。</desc>
+  <defs>
+    <linearGradient id="sky" x1="0%" y1="0%" x2="98%" y2="60%">
+      <stop stop-color="#10263e"/><stop offset=".65" stop-color="#153a52"/><stop offset="1" stop-color="#12495a"/>
+    </linearGradient>
+    <linearGradient id="grid" x1="0%" y1="0%" x2="100%" y2="0%">
+      <stop stop-color="#b8e5fa" stop-opacity="0"/><stop offset=".19" stop-color="#b8e5fa" stop-opacity=".15"/>
+      <stop offset=".86" stop-color="#b8e5fa" stop-opacity=".15"/><stop offset="1" stop-color="#b8e5fa" stop-opacity="0"/>
+    </linearGradient>
+    <linearGradient id="leaf" x1="10%" y1="0%" x2="78%" y2="100%">
+      <stop stop-color="#8be2c9"/><stop offset=".64" stop-color="#2ca793"/><stop offset="1" stop-color="#0d6d72"/>
+    </linearGradient>
+    <linearGradient id="petal" x1="0%" y1="0%" x2="80%" y2="100%">
+      <stop stop-color="#e4dfff"/><stop offset=".5" stop-color="#ac9bfc"/><stop offset="1" stop-color="#6962d6"/>
+    </linearGradient>
+    <linearGradient id="fall" x1="9%" y1="0%" x2="70%" y2="95%">
+      <stop stop-color="#e2ddff"/><stop offset=".38" stop-color="#a095f5"/><stop offset="1" stop-color="#6258cb"/>
+    </linearGradient>
+    <clipPath id="edge"><rect width="1120" height="236" rx="20"/></clipPath>
+  </defs>
+  <g clip-path="url(#edge)">
+    <rect width="1120" height="236" fill="url(#sky)"/>
+    <g fill="none" stroke="url(#grid)" stroke-width="1">
+      <path d="M452 32.5H1082M452 66.5H1082M452 100.5H1082M452 134.5H1082M452 168.5H1082M452 202.5H1082"/>
+      <path d="M486.5 0V236M534.5 0V236M582.5 0V236M630.5 0V236M678.5 0V236M726.5 0V236M774.5 0V236M822.5 0V236M870.5 0V236M918.5 0V236M966.5 0V236M1014.5 0V236M1062.5 0V236"/>
+    </g>
+    <g font-family="'Segoe UI', 'Helvetica Neue', Arial, 'Microsoft YaHei', 'PingFang SC', 'Noto Sans CJK SC', sans-serif">
+      <text x="49" y="118" font-size="60" font-weight="700" fill="#f6fbff">RStudio <tspan fill="#a1eee4" font-size="55">简体中文</tspan></text>
+      <text x="53" y="168" font-size="24" font-weight="500" fill="#d5e7f4">Windows 桌面版　·　社区汉化补丁</text>
+    </g>
+    <!-- datasets::iris, x = Petal.Length, y = Petal.Width. Each mark is one observation. -->
+    <g fill="none" stroke-width="9" stroke-linecap="round" stroke-opacity=".87">
+      <path stroke="#56dcc6" d="
+        M571 185h0M571 185h0M566 185h0M577 185h0M571 185h0M588 172h0M571 179h0M577 185h0M571 185h0M577 192h0
+        M577 185h0M583 185h0M571 192h0M555 192h0M560 185h0M577 172h0M566 172h0M571 179h0M588 179h0M577 179h0
+        M588 185h0M577 172h0M549 185h0M588 166h0M599 185h0M583 185h0M583 172h0M577 185h0M571 185h0M583 185h0
+        M583 185h0M577 172h0M577 192h0M571 185h0M577 185h0M560 185h0M566 185h0M571 192h0M566 185h0M577 185h0
+        M566 179h0M566 179h0M566 185h0M583 159h0M599 172h0M571 179h0M583 185h0M571 185h0M577 185h0M571 185h0"/>
+      <path stroke="#ffac63" d="
+        M756 107h0M745 101h0M767 101h0M717 114h0M751 101h0M745 114h0M756 94h0M678 133h0M751 114h0M711 107h0
+        M689 133h0M728 101h0M717 133h0M756 107h0M695 114h0M739 107h0M745 101h0M723 133h0M745 101h0M711 127h0
+        M762 81h0M717 114h0M767 101h0M756 120h0M734 114h0M739 107h0M762 107h0M773 88h0M745 101h0M689 133h0
+        M706 127h0M700 133h0M711 120h0M779 94h0M745 101h0M745 94h0M756 101h0M739 114h0M723 114h0M717 114h0
+        M739 120h0M751 107h0M717 120h0M678 133h0M728 114h0M728 120h0M728 114h0M734 114h0M661 127h0M723 114h0"/>
+      <path stroke="#b7abff" d="
+        M829 36h0M779 75h0M823 62h0M807 81h0M818 55h0M863 62h0M745 88h0M846 81h0M818 81h0M835 36h0
+        M779 68h0M790 75h0M801 62h0M773 68h0M779 42h0M790 49h0M801 81h0M868 55h0M879 49h0M773 101h0
+        M812 49h0M767 68h0M868 68h0M767 81h0M812 62h0M829 81h0M762 81h0M767 81h0M807 62h0M818 94h0
+        M835 75h0M851 68h0M807 55h0M779 101h0M807 107h0M835 49h0M807 42h0M801 81h0M762 81h0M795 62h0
+        M807 42h0M779 49h0M779 75h0M823 49h0M812 36h0M784 49h0M773 75h0M784 68h0M795 49h0M779 81h0"/>
+    </g>
+    <!-- Iris leaves and stem -->
+    <path fill="#319987" d="M1033 263Q1109 126 1176 114Q1104 181 1084 266Z"/>
+    <path fill="#20776f" d="M1013 257Q984 175 858 157Q926 176 954 249Z"/>
+    <path fill="url(#leaf)" d="M1019 247Q946 162 815 182Q920 187 971 252Z"/>
+    <path fill="#136770" d="M1015 250Q936 184 815 182Q920 187 970 249Z"/>
+    <path fill="#62c3a1" d="M995 244Q1002 187 988 101L996 100Q1010 180 1007 245Z"/>
+    <path fill="url(#leaf)" d="M1011 265Q1010 184 1125 72Q1056 160 1054 246Z"/>
+    <path fill="#116565" d="M1024 262Q1049 151 1125 72Q1056 160 1054 246Z"/>
+    <path fill="url(#leaf)" d="M982 255Q999 213 965 153Q976 188 940 249Z"/>
+    <path fill="#197d77" d="M982 255Q999 213 965 153Q986 207 962 255Z"/>
+    <path fill="#68c6a0" d="M999 177Q1000 147 1025 127Q1017 156 999 177Z"/>
+    <path fill="url(#leaf)" d="M992 131Q975 119 972 91L1010 91Q1009 116 992 131Z"/>
+    <!-- Upright standards -->
+    <path fill="#8074e7" d="M991 99C974 74 949 62 951 33Q964 29 978 47Q1008 26 1020 49Q1031 82 991 99"/>
+    <path fill="url(#petal)" d="M991 98C976 77 951 53 964 29C968 18 983 22 989 16C1016 15 1023 38 1018 56Q1010 81 991 98Z"/>
+    <path fill="#736ada" d="M991 98C992 67 975 40 990 16C983 40 1008 69 991 98Z"/>
+    <path fill="#e9e5ff" d="M991 98Q979 69 953 61C937 55 932 49 935 43C948 42 954 39 959 31Q984 53 991 98Z"/>
+    <path fill="url(#petal)" d="M991 98C997 65 1018 31 1039 32C1040 40 1046 45 1055 49C1043 76 1018 68 991 98Z"/>
+    <path fill="#7366cb" d="M990 100Q1012 52 1035 48Q1009 69 990 100Z"/>
+    <!-- Side falls -->
+    <path fill="url(#petal)" d="M991 98C976 77 952 58 924 67C905 71 913 84 900 93C911 117 925 110 936 107Q971 92 991 98Z"/>
+    <path fill="#766be1" d="M989 97Q960 81 939 89T900 93Q918 118 949 103Q972 92 989 97Z"/>
+    <path fill="#ffe6a0" d="M991 97Q955 76 936 83Q954 92 991 97Z"/>
+    <path fill="url(#petal)" d="M991 98C1007 73 1045 58 1062 67C1077 76 1074 87 1084 91C1069 113 1058 115 1037 107Q1017 96 991 98Z"/>
+    <path fill="#695bcb" d="M991 98Q1029 84 1049 96Q1067 104 1084 91Q1073 120 1037 107Q1017 96 991 98Z"/>
+    <path fill="#ffe6a0" d="M991 97Q1028 76 1044 83Q1029 93 991 97Z"/>
+    <!-- Front fall -->
+    <path fill="url(#fall)" d="M991 87C977 100 946 103 948 125Q948 138 961 140Q967 157 988 145C1014 156 1031 135 1027 123C1028 103 1003 102 991 87Z"/>
+    <path fill="#f5eeff" d="M991 87C982 99 974 101 970 119L987 110L1006 121C1006 105 996 100 991 87Z"/>
+    <path fill="#ffc460" d="M991 89Q981 110 987 126Q998 105 991 89Z"/>
+    <g fill="none" stroke="#e1dfff" stroke-opacity=".58" stroke-width="1.5" stroke-linecap="round">
+      <path d="M977 107Q962 112 958 129M981 109Q968 120 968 135M998 107Q1011 115 1015 131M996 113Q1004 124 1003 136"/>
+    </g>
+  </g>
+</svg>

@@ -13,7 +13,7 @@ function evaluate(source, name, globals = {}) {
   const js = ts.transpileModule(source + '\n;result = ' + name + ';', {
     compilerOptions: { target: ts.ScriptTarget.ES2020, jsx: ts.JsxEmit.React }
   }).outputText;
-  const scope = { React, ...globals };
+  const scope = { React, result: undefined, ...globals };
   vm.runInNewContext(js, scope);
   return scope.result;
 }
@@ -62,15 +62,27 @@ assert.equal(textOf(render({ name: '表格（Table）', description: '', image: 
 const treeSource = read('api/widgets/navigation-tree.tsx');
 const itemSource = treeSource.slice(treeSource.indexOf('const NavigationTreeItem ='), treeSource.indexOf('// Indicates whether a given key'));
 const renderNode = evaluate(itemSource, 'NavigationTreeItem', { pathToNode: node => [node], kNavigationTreeIndent: 8 });
+// react-window 2 passes rowProps directly. Exercise the actual List binding
+// so a missing nodeLabel in the parent fails even when the row supports it.
+const flatRows = treeSource.includes('rowProps={{');
+function treeRow(data) {
+  if (!flatRows) return renderNode({ index: 0, style: {}, data });
+  const rowBinding = treeSource.match(/rowProps=\{(\{[\s\S]*?\})\}/);
+  assert.ok(rowBinding, 'List must pass its visible nodes and label resolver to each row');
+  const bound = evaluate('const propsForRow = ' + rowBinding[1] + ';', 'propsForRow',
+    { props: data, vizNodes: data.nodes });
+  return renderNode({ index: 0, style: {}, ...bound, ariaAttributes: { role: 'listitem' } });
+}
 const names = ['All Types','Sections','Figures','Tables','Equations','Listings','Theorems'];
 const labels = ['所有类型','章节','图形','表格','公式','代码清单','定理'];
 for (let i=0; i<names.length; i++) {
   const node = Object.freeze({ key: names[i], type: names[i], name: names[i], image: 'test-image', children: [] });
   let selected;
   const data = { nodes: [node], selectedNode: node, onSelectedNodeChanged: value => { selected=value; } };
-  const untranslated = renderNode({ index: 0, style: {}, data });
+  const untranslated = treeRow(data);
   assert.equal(textOf(untranslated), names[i]);
-  const translated = renderNode({ index: 0, style: {}, data: { ...data, nodeLabel: () => labels[i] } });
+  const translated = treeRow({ ...data, nodeLabel: () => labels[i] });
+  if (flatRows) assert.equal(translated.props.role, 'listitem');
   assert.equal(textOf(translated), labels[i]);
   assert.equal(translated.props.children.props.children[0].props.children.props.alt, labels[i]);
   translated.props.onClick({ preventDefault(){}, stopPropagation(){} });

@@ -1,0 +1,37 @@
+{
+  "schemaVersion": 1,
+  "upstream": {
+    "productVersion": "2026.12.0+298",
+    "commit": "ba18049ddc46b417fa0fb7e08c5ff9ac10ba9438"
+  },
+  "policy": {
+    "unregisteredJavaSourceAdditionsAllowed": false,
+    "upstreamJavaOverridesAllowed": false,
+    "requiredEntryFields": [
+      "path",
+      "purpose",
+      "rationale",
+      "upstreamVersion",
+      "participatesInGwtBuild",
+      "maintainedByProject"
+    ]
+  },
+  "additions": [
+    {
+      "path": "src/gwt/src/org/rstudio/studio/client/rmarkdown/ui/RmdTemplateDisplayNames.java",
+      "purpose": "Provide locale-aware display labels for R Markdown template formats and categories.",
+      "rationale": "The locked upstream source exposes stable internal identifiers and English display fallbacks but has no centralized i18n resolver for these display paths.",
+      "upstreamVersion": "2026.12.0+298",
+      "participatesInGwtBuild": true,
+      "maintainedByProject": true
+    },
+    {
+      "path": "src/gwt/src/org/rstudio/studio/client/workbench/views/source/editors/profiler/ProfvisDisplay.java",
+      "purpose": "Localize the IDE's embedded profvis controls, table headings and dynamic detail captions.",
+      "rationale": "The profvis R package creates its own widget in the profiler frame. Scope display changes to known elements and leave R libraries, source, raw samples and saved HTML intact.",
+      "upstreamVersion": "2026.12.0+298",
+      "participatesInGwtBuild": true,
+      "maintainedByProject": true
+    }
+  ]
+}

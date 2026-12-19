@@ -1,78 +1,56 @@
-# RStudio 简体中文本地化
+# ![RStudio 简体中文 · Windows 桌面版社区汉化补丁](assets/iris.svg)
 
-面向 Windows 用户的非官方 RStudio Desktop 简体中文本地化项目，也可以理解为社区维护的 **RStudio 中文版 / RStudio 汉化**。通过 RStudio 自身的国际化机制提供中文界面，方便学习、教学和科研使用。
+<p align="center">
+  <a href="#下载补丁"><strong>下载补丁</strong></a> · <a href="#安装和切换中文">安装指南</a> · <a href="#新版预览">新版预览</a> · <a href="#常见问题">常见问题</a>
+</p>
 
-当前正式版支持 **RStudio Desktop 2026.09.0+174**，不保证兼容其他版本。本项目不代表 Posit 官方中文版。
+给 Windows 版 RStudio Desktop 加上简体中文菜单、设置和提示。中文版会装在单独的文件夹里，原版可以照常使用。
 
-![RStudio Desktop 2026.08.1+195 简体中文界面](assets/rstudio-zh-cn-main.png)
+## 新版预览
 
-## 下载
+**2026.12.0+298 的中文补丁尚未发布。** 下图展示了 R 自带的鸢尾花数据、萼片长度的统计摘要和三种鸢尾花的散点图。
 
-[下载正式版：v2026.09.0+174-zh_CN-r3](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.09.0%2B174-zh_CN-r3)
+![简体中文版 RStudio。左侧是 150 条鸢尾花记录和萼片长度的统计摘要，右侧是三种鸢尾花的花瓣长度与宽度散点图](assets/rstudio-zh-cn-main.png)
 
-文件：`RStudio-2026.09.0+174-zh_CN-r3.zip`
+## 下载补丁
 
-SHA-256 见同一 Release 的 `SHA256SUMS.txt`。
+打开 **Help → About RStudio**（帮助 → 关于 RStudio），查看版本号和构建号。比如，`2026.09.0` 和 `Build 174` 对应表中的 `2026.09.0+174`。
 
-这是版本锁定的前端补丁包，**不包含完整 RStudio**。请自行准备未经修改的对应官方 RStudio Desktop 2026.09.0+174。
+| RStudio 版本 | 中文补丁 |
+| --- | --- |
+| **2026.12.0+298** | 尚未发布 · [界面预览](#新版预览) |
+| **2026.09.0+174** | **[下载 r3（ZIP）](https://github.com/SVC1996-code/rstudio-zh-cn/releases/download/v2026.09.0%2B174-zh_CN-r3/RStudio-2026.09.0%2B174-zh_CN-r3.zip)** · [说明与校验文件](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.09.0%2B174-zh_CN-r3) |
+| **2026.08.1+195** | [8 月版下载与安装](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.08.1%2B195-zh_CN)（需 PowerShell 7） |
 
-旧版 2026.08.1+195 仍可从历史 Releases 下载。
+**请按完整版本号选择，补丁不能混用。** 补丁不含 R 或 RStudio。[查找官方原版](docs/installation.md#安装前)
 
-## 快速安装
+## 安装和切换中文
 
-1. 下载 ZIP。
-2. 完整解压 ZIP。
-3. 双击 `Install-RStudioZhCn.cmd`。
-4. 按提示确认官方 RStudio 位置即可；未找到时选择安装目录。
+**2026.09.0+174 的 r3 补丁**可以双击安装。
 
-正常情况下不需要安装 PowerShell 7，也不需要输入 PowerShell 命令。安装到独立目录，不覆盖原版或已有目标目录；完成后可直接启动中文版。
+1. 保存工作，关闭 RStudio，然后**完整解压**下载的 ZIP。
+2. 双击 `Install-RStudioZhCn.cmd`。确认原版和中文版的位置后，按提示回车。安装完成后可以创建桌面快捷方式。
+3. 打开刚安装的中文版，依次点 **Tools → Global Options → General → Advanced**。在页面底部的 **User Interface Language** 里选 **Simplified Chinese (简体中文)**，点 **OK**，按提示重启。
 
-### 高级安装
+[查看语言选项的位置](assets/screenshots/language.jpg) · [详细安装说明](docs/installation.md)
 
-需要自动化时，可在解压后的顶层目录使用 Windows PowerShell 5.1 或 PowerShell 7：
+## 常见问题
 
-```powershell
-powershell.exe -NoProfile -File .\Install-RStudioZhCn.ps1 `
-  -SourcePath "C:\Program Files\RStudio" `
-  -DestinationPath "$env:LOCALAPPDATA\Programs\RStudio-2026.09.0+174-zh_CN"
-```
+**装好后找不到“简体中文”？**<br>
+试试直接打开新目录里的 `rstudio.exe`。如果用的是原来的快捷方式，打开的仍然是原版。
 
-按实际位置填写 `SourcePath`，`DestinationPath` 必须是尚不存在的目录。安装器校验版本与关键文件，从官方原版创建独立中文版目录，**不覆盖原版**。
+**为什么还有英文？**<br>
+函数名、代码和数据会保留原样。R 的报错、程序包输出和帮助文档也可能是英文。可视化编辑器里按 `/` 插入内容时，建议用英文关键词搜索。
 
-启动新目录中的 `rstudio.exe`，在 Tools / 工具 → Global Options / 全局选项中选择“简体中文”，按提示重启。普通用户不需要源码或构建工具；详见[安装说明](docs/installation.md)。
+**想换回英文，或者卸载？**<br>
+在 **工具 → 全局选项 → 常规 → 高级** 中把“用户界面语言”改为“英语”。卸载时，保存工作并退出，确认自己的项目已另存到别处，只删除安装时新建的中文版文件夹和对应快捷方式。
 
-## 主要特点
+发现漏译或看不懂的说法，欢迎[告诉我们](https://github.com/SVC1996-code/rstudio-zh-cn/issues)。请附上 RStudio 版本、操作步骤和截图，记得遮住用户名、路径和数据。
 
-- GWT / Electron 简体中文界面。
-- Visual Editor / Panmirror 中文化。
-- R Markdown 模板与选项显示文本中文化。
-- Keyboard Shortcuts 与 Data Viewer 的中文覆盖进一步完善。
-- 不修改原生 `rstudio.exe`、`rsession`。
-- 严格锁定版本，安装前校验 SHA-256。
-- 保留必要技术名称与英文关键词搜索。
+---
 
-## 已知限制
+[所有版本](https://github.com/SVC1996-code/rstudio-zh-cn/releases) · [更新日志](CHANGELOG.md) · [维护与构建](docs/maintenance.md) · [安全反馈](SECURITY.md)
 
-- 仅支持 RStudio Desktop 2026.09.0+174，不能通用于其他版本。
-- Visual Editor 的 `/` 快捷插入主要使用英文关键词；双语标题不代表完整支持中文或带空格搜索。
-- 部分技术名称有意保留英文；少量边缘界面可能仍有英文。
-- R、程序包、帮助文档和外部服务的内容不属于全部中文化范围。
+本项目由社区维护，采用 [AGPL-3.0-only](LICENSE) 许可。与 Posit 无隶属关系，未获其官方授权或背书。RStudio、Posit 及相关商标归各自权利人所有。
 
-- RStudio 2026.09.0+174 官方版本本身存在多 Source 列布局下连续 zoom/restore 后部分 pane 暂时不可见的问题；本项目未修改该上游行为，重启可恢复。
-
-## 卸载
-
-退出中文版 RStudio，删除安装时指定的独立中文版目录即可，官方原版不受影响。
-
-## 从源码构建
-
-维护、构建、翻译和测试流程见[维护说明](docs/maintenance.md)，版本变化见[更新日志](CHANGELOG.md)，安全问题见[安全策略](SECURITY.md)。
-
-## 许可与声明
-
-本项目按 `AGPL-3.0-only` 维护。详见 [LICENSE](LICENSE)、[NOTICE](NOTICE)、[SOURCE](SOURCE)、[UPSTREAM.md](UPSTREAM.md) 和 [licenses/](licenses/)。
-
-本项目由社区维护，与 Posit 无隶属关系，也未获得 Posit 官方授权、认可或背书。RStudio、Posit 及相关名称和商标属于其各自权利人。
-
-Unofficial Simplified Chinese localization for RStudio Desktop 2026.09.0+174.
-This project is community-maintained and is not affiliated with or endorsed by Posit.
+[项目声明](NOTICE) · [源码说明](SOURCE) · [上游项目](UPSTREAM.md) · [第三方许可](licenses/README.md)

@@ -28,3 +28,20 @@ if ($checker -notmatch 'Invoke-ExactLocaleSourcePatch -Text \$effectiveEnglish' 
     throw 'Candidate checker must use the tested exact-match and internal-ID assertions.'
 }
 Write-Host 'Candidate validation fixtures PASS: LF/CRLF, exact count rejection, internal ID and resource binding.'
+
+# Changing the case of a single method must not conceal an omitted translation.
+$a = [IO.Path]::GetTempFileName()
+$c = [IO.Path]::GetTempFileName()
+try {
+    [IO.File]::WriteAllText($a, "noChangesToFileToDiff=Compare Git {0}`nnoChangesToFileTODiff=Compare SVN {0}`n")
+    [IO.File]::WriteAllText($c, "noChangesToFileTODiff=比较 SVN {0}`n")
+    $rejected=$false
+    try {Test-PropertiesPair -EnglishPath $a -ChinesePath $c | Out-Null}
+    catch {if ($_.Exception.Message -notlike 'Properties key mismatch:*') {throw}; $rejected=$true}
+    if (-not $rejected) {throw 'Omitted case-sensitive Git key was accepted'}
+    [IO.File]::WriteAllText($c, "noChangesToFileToDiff=比较 Git {0}`nnoChangesToFileTODiff=比较 SVN {0}`n")
+    if ((Test-PropertiesPair -EnglishPath $a -ChinesePath $c).Keys -ne 2) {throw 'Expected two separate Git/SVN translations'}
+    Write-Host 'Git and SVN case-sensitive keys PASS'
+} finally {
+    Remove-Item -LiteralPath $a, $c -Force
+}

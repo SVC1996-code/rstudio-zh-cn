@@ -354,7 +354,9 @@ function ConvertFrom-JavaProperties {
     }
     if ($buffer.Length -gt 0) { $logical.Add($buffer) }
 
-    $map = [ordered]@{}
+    # Java resource keys are case-sensitive. Git and SVN have two distinct
+    # ViewVcsConstants methods named noChangesToFileToDiff / noChangesToFileTODiff.
+    $map = [Collections.Specialized.OrderedDictionary]::new([StringComparer]::Ordinal)
     foreach ($raw in $logical) {
         $trimmed = $raw.TrimStart()
         if ($trimmed.Length -eq 0 -or $trimmed[0] -in @('#', '!')) { continue }
@@ -380,6 +382,7 @@ function ConvertFrom-JavaProperties {
             $valueRaw = if ($valueStart -lt $raw.Length) { $raw.Substring($valueStart) } else { '' }
         }
         $key = ConvertFrom-JavaPropertyEscape -Value $keyRaw
+        if ($map.Contains($key)) { throw "Duplicate Java properties key in ${Path}: $key" }
         $map[$key] = ConvertFrom-JavaPropertyEscape -Value $valueRaw
     }
     $map

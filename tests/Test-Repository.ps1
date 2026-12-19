@@ -86,6 +86,22 @@ try {
     if ($manifest.locale.gwt -ne 'zh_CN' -or $manifest.locale.electron -ne 'zh-CN') {
         throw 'Locale identifiers must remain zh_CN (GWT) and zh-CN (Electron).'
     }
+    if ($Version -eq '2026.12.0+298') {
+        $startup = @('choose_r','connect_window','error_window','loading_window')
+        if ((@($manifest.electronRendererPages | Sort-Object) -join ',') -cne ($startup -join ',')) {
+            throw 'Unexpected Electron startup renderers.'
+        }
+        foreach ($page in $startup) {
+            $file = "resources/app/.webpack/renderer/$page/index.js"
+            if ($manifest.criticalFiles.$file -cnotmatch '^[0-9A-F]{64}$') { throw "Missing renderer hash: $file" }
+        }
+        if ((Get-Sha256 (Join-Path $SourceRoot 'src/node/desktop/package-lock.json')) -ne $manifest.desktopPackageLockSha256) {
+            throw 'Desktop lockfile mismatch.'
+        }
+        if ((Get-Sha256 (Join-Path $SourceRoot 'NOTICE')) -ne (Get-Sha256 (Join-Path $PSScriptRoot "../licenses/$Version/RStudio-NOTICE"))) {
+            throw 'Upstream NOTICE mismatch.'
+        }
+    }
     Add-Result 'version.json fields' $true "$($manifest.productVersion); $($manifest.upstream.commit)"
 } catch { Add-Result 'version.json fields' $false $_.Exception.Message }
 
@@ -454,6 +470,7 @@ try {
     if ($propertyFiles.Count -eq 0) { throw 'No zh_CN properties files found.' }
     $pairCount = 0
     $keyCount = 0
+    $contexts = [Collections.Generic.HashSet[string]]::new([StringComparer]::Ordinal)
     foreach ($chineseFile in $propertyFiles) {
         $relative = $chineseFile.FullName.Substring($overlayRoot.Length).TrimStart('\')
         $englishRelative = $relative -replace '_zh_CN\.properties$', '_en.properties'
@@ -470,6 +487,7 @@ try {
             $englishValues = ConvertFrom-JavaProperties -Path $englishPath
             $chineseValues = ConvertFrom-JavaProperties -Path $chineseFile.FullName
             foreach ($key in $englishValues.Keys) {
+                [void]$contexts.Add("$englishForward::$key")
                 Assert-DisplayStructure -Context "$relative::$key" -English ([string]$englishValues[$key]) -Chinese ([string]$chineseValues[$key])
             }
             $pairCount++
@@ -488,6 +506,7 @@ try {
     $englishMap = Get-JsonLeafMap -Object (Read-JsonFile -Path $electronEnglishPath)
     $chineseMap = Get-JsonLeafMap -Object (Read-JsonFile -Path $electronChinesePath)
     foreach ($key in $englishMap.Keys) {
+        [void]$contexts.Add("src/node/desktop/src/assets/locales/en.json::$key")
         Assert-DisplayStructure -Context "Electron::$key" -English ([string]$englishMap[$key]) -Chinese ([string]$chineseMap[$key])
     }
     Add-Result 'Electron locale key and display structure parity' $true "keys=$($result.Keys)"
@@ -498,7 +517,7 @@ try {
     & (Join-Path $PSScriptRoot 'Test-TranslationPolicy.ps1')
     . (Join-Path $projectRoot 'src/TranslationProvenance.Policy.ps1')
     $policyMap = Get-TranslationPolicyMap (Read-JsonFile -Path (Join-Path $translationRoot 'translation-policy.json'))
-    $decisionMap = @{}
+    $decisionMap = [hashtable]::new([StringComparer]::Ordinal)
     foreach ($decision in (Read-JsonFile -Path (Join-Path $translationRoot 'review-decisions.json')).decisions) {
         if ($decisionMap.ContainsKey([string]$decision.context)) { throw 'Duplicate review decision.' }
         $decisionMap[[string]$decision.context] = $decision
@@ -507,7 +526,7 @@ try {
     $allowedStatuses = @('translated', 'reviewed', 'allowed-english', 'needs-review', 'missing')
     if ([int]$provenance.schemaVersion -ne 3) { throw 'translation-provenance.json must use schemaVersion 3.' }
     $recordList = @($provenance.records)
-    $duplicateContexts = @($recordList | Group-Object context | Where-Object Count -gt 1)
+    $duplicateContexts = @($recordList | Group-Object context -CaseSensitive | Where-Object Count -gt 1)
     if ($duplicateContexts.Count) { throw "Duplicate provenance contexts: $($duplicateContexts.Name -join ', ')" }
     foreach ($record in $recordList) {
         if ([string]$record.status -notin $allowedStatuses) { throw "Invalid provenance status: $($record.context)" }
@@ -529,8 +548,17 @@ try {
         $actual = @($recordList | Where-Object status -eq $status).Count
         if ([int]$provenance.counts.$status -ne $actual) { throw "Provenance count mismatch: $status" }
     }
-    foreach ($context in $policyMap.Keys) { if ($context -notin $recordList.context) { throw "Stale policy context: $context" } }
-    if ($recordList.Count -ne $provenance.entries -or $recordList.Count -ne ($keyCount + $englishMap.Count)) { throw 'Provenance resource coverage mismatch.' }
+    foreach ($context in $policyMap.Keys) { if ($context -cnotin $recordList.context) { throw "Stale policy context: $context" } }
+    if ($contexts.Count -ne ($keyCount + $englishMap.Count)) { throw 'Resource context count mismatch.' }
+    # The archived 08/09 provenance files recorded the pair once. Require both
+    # translations in Test-PropertiesPair above, while retaining their historic metadata.
+    $gitContext = 'src/gwt/src/org/rstudio/studio/client/workbench/views/vcs/ViewVcsConstants_en.properties::noChangesToFileToDiff'
+    if ($Version -in @('2026.08.1+195','2026.09.0+174') -and $gitContext -cnotin $recordList.context) {
+        [void]$contexts.Remove($gitContext)
+    }
+    if ($recordList.Count -ne $provenance.entries -or -not $contexts.SetEquals([string[]]$recordList.context)) {
+        throw 'Provenance resource coverage mismatch.'
+    }
     if ($provenance.unknown -ne $provenance.counts.missing -or $provenance.buildReady -ne ($provenance.counts.missing -eq 0)) { throw 'Missing/buildReady mismatch.' }
     $blocking = @($recordList | Where-Object releaseBlocking | ForEach-Object context | Sort-Object)
     if (($blocking -join "`n") -cne (@($provenance.releaseBlockingIssues | Sort-Object) -join "`n")) { throw 'Release-blocking issue list mismatch.' }
@@ -586,12 +614,21 @@ try {
 
 try {
     & (Join-Path $PSScriptRoot 'Test-CandidateValidation.ps1')
-    if ($Version -eq '2026.09.0+174') {
+    if ($Version -in @('2026.09.0+174','2026.12.0+298')) {
         & (Join-Path $PSScriptRoot 'Test-UpgradeDisplayPaths.ps1') -EffectiveSource $effectiveSource -SourceRoot $SourceRoot -TranslationRoot $translationRoot
         & (Join-Path $PSScriptRoot 'Test-UiDisplayPaths.ps1') -EffectiveSource $effectiveSource -SourceRoot $SourceRoot -TranslationRoot $translationRoot
     }
     Add-Result 'candidate checker exact patches and internal IDs' $true 'LF/CRLF, strict occurrence counts and Source resource binding.'
 } catch { Add-Result 'candidate checker exact patches and internal IDs' $false $_.Exception.Message }
+
+if ($Version -eq '2026.12.0+298') {
+    try {
+        $node=(Get-Command node -ErrorAction Stop).Source
+        & $node (Join-Path $PSScriptRoot 'package-display-fixtures.cjs') $SourceRoot $translationRoot
+        if ($LASTEXITCODE -ne 0) { throw 'Add-in or profvis display checks failed.' }
+        Add-Result 'package-provided add-in and profiler labels' $true 'Raw IDs, bilingual search, profiler controls and late-rendered UI.'
+    } catch { Add-Result 'package-provided add-in and profiler labels' $false $_.Exception.Message }
+}
 
 try {
     & (Join-Path $PSScriptRoot 'Test-PortableInstaller.ps1')

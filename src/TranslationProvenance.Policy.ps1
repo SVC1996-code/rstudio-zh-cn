@@ -2,7 +2,7 @@
 function Get-TranslationPolicyMap {
     param([Parameter(Mandatory)]$Policy)
     if ($Policy.schemaVersion -ne 1) { throw 'Unsupported translation policy version.' }
-    $map = @{}
+    $map = [hashtable]::new([StringComparer]::Ordinal)
     foreach ($entry in @($Policy.entries)) {
         if (-not $entry.context -or $map.ContainsKey([string]$entry.context) -or
             $entry.status -notin @('translated','allowed-english','needs-review') -or

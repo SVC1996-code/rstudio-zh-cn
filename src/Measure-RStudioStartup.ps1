@@ -53,7 +53,9 @@ try {
     } else {
         Remove-Item Env:RSTUDIO_DATA_HOME -ErrorAction SilentlyContinue
     }
-    $env:RSTUDIO_WHICH_R = Join-Path $RRoot 'bin\R.exe'
+    # Windows Desktop needs the executable next to R.dll, not the bin/R.exe launcher.
+    $rBin = if (Test-Path -LiteralPath (Join-Path $RRoot 'bin\x64\R.dll')) { 'bin\x64' } else { 'bin' }
+    $env:RSTUDIO_WHICH_R = Join-Path $RRoot "$rBin\R.exe"
     $env:R_LIBS_USER = $LibraryPath.Replace('\', '/')
     $process = Start-Process -FilePath $exe -ArgumentList @("--user-data-dir=$electronRoot") -WindowStyle Hidden -PassThru
     $started = Get-Date

@@ -1,6 +1,13 @@
 # Upstream and modification record
 
-## Current upstream: RStudio 2026.09.0+174
+## Unpublished local preview for RStudio 2026.12.0+298
+
+- The [Parrot Balsam release notes](https://docs.posit.co/ide/news/#rstudio-2026.12.0) correspond to tag `v2026.12.0+298`, commit `ba18049ddc46b417fa0fb7e08c5ff9ac10ba9438`. The [version manifest](translations/2026.12.0+298/version.json) pins the Windows ZIP, source tree, build tools, desktop lockfile and original files.
+- GWT, Electron main and the four localized startup windows are rebuilt from the registered sources. The patch omits native modules, preload scripts and the main browser window. The Data Viewer source patch retains the startup restoration checks.
+- The Panmirror revision `4a7db79d3620d1008e5b7b93ffa932885ef3411a` is pinned from `release/rstudio-parrot-balsam`. The Windows archive omits the source map. The unmodified build must match the entire official JavaScript file before applying the [registered patches](translations/2026.12.0+298/panmirror-source.json). The generated map stays in the build directory.
+- License and notice records are in [licenses](licenses/README.md). Preview retrieval and build details are in [SOURCE](SOURCE) and [maintenance instructions](docs/maintenance.md).
+
+## Published upstream for RStudio 2026.09.0+174
 
 - RStudio tag: `v2026.09.0+174`; commit: `870df5ed7859c758db7aed6f510a3edca3c74bd7`.
 - Archive SHA-256: `2C76FAA56C4374314B06565E3AEF876F2F40E75F49ADDC2D960C0B0B9D595AFB`; URL in `translations/2026.09.0+174/version.json`.

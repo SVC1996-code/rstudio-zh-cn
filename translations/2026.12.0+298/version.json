@@ -1,0 +1,103 @@
+{
+  "productVersion": "2026.12.0+298",
+  "directoryVersion": "2026.12.0",
+  "locale": {
+    "gwt": "zh_CN",
+    "electron": "zh-CN",
+    "displayName": "简体中文"
+  },
+  "upstream": {
+    "repository": "https://github.com/rstudio/rstudio.git",
+    "tag": "v2026.12.0+298",
+    "commit": "ba18049ddc46b417fa0fb7e08c5ff9ac10ba9438",
+    "sourceArchiveFileName": "rstudio-v2026.12.0+298.zip",
+    "sourceArchiveUrl": "https://codeload.github.com/rstudio/rstudio/zip/refs/tags/v2026.12.0%2B298",
+    "sourceArchiveSHA256": "CF599E2DFB6812B2890FD09BBFC0E71BE2E80691F9B1F28FAA4BB268C3ADC449",
+    "treeManifestFileName": "rstudio-v2026.12.0+298-tree.json",
+    "treeManifestUrl": "https://api.github.com/repos/rstudio/rstudio/git/trees/ba18049ddc46b417fa0fb7e08c5ff9ac10ba9438?recursive=1",
+    "treeManifestSHA256": "7DBB4020F2F8D0955168D73279F63202955F5B0AF6D29715B0CD7F0F337D1B2D",
+    "rstudioGwtXmlSHA256": "028CB18A4D3EB5268B124255D1920C01897A66505EC181328B5B503CECAE3AA3",
+    "submodules": []
+  },
+  "toolchain": [
+    {
+      "name": "jdk",
+      "version": "17.0.20.1+1",
+      "fileName": "temurin17.zip",
+      "url": "https://github.com/adoptium/temurin17-binaries/releases/download/jdk-17.0.20.1%2B1/OpenJDK17U-jdk_x64_windows_hotspot_17.0.20.1_1.zip",
+      "sha256": "E53A79C3C3D86865BD7E787903884331068E71321714FFD44F145785AFFC7CB0",
+      "archiveType": "zip",
+      "installDirectory": "jdk-17.0.20.1+1"
+    },
+    {
+      "name": "ant",
+      "version": "1.10.15",
+      "fileName": "apache-ant-1.10.15-bin.zip",
+      "url": "https://archive.apache.org/dist/ant/binaries/apache-ant-1.10.15-bin.zip",
+      "sha256": "E59BAF898DC5B6D1AA6CD57544715F7E0060B1FDC9E56F24F9898D56612A9E0B",
+      "sha512": "1DE7FACBC9874FA4E5A2F045D5C659F64E0B89318C1DBC8ACC6AAE4595C4FFAF90A7B1FFB57F958DD08D6E086D3FFF07AA90E50C77342A0AA5C9B4C36BFF03A9",
+      "archiveType": "zip",
+      "installDirectory": "apache-ant-1.10.15"
+    },
+    {
+      "name": "node",
+      "version": "24.22.3",
+      "fileName": "node-v24.22.3-win-x64.zip",
+      "url": "https://nodejs.org/dist/v24.22.3/node-v24.22.3-win-x64.zip",
+      "sha256": "E612AF99F626AB415EA225AF6BCE5C971FEB448CB5CAE250BB1C3FA50C5F7D9F",
+      "archiveType": "zip",
+      "installDirectory": "dependencies/common/node/24.22.3"
+    },
+    {
+      "name": "gwt",
+      "version": "2.13.1-parrot-balsam-2",
+      "fileName": "gwt-2.13.1-parrot-balsam-2.tar.gz",
+      "url": "https://rstudio-buildtools.s3.amazonaws.com/gwt/gwt-2.13.1-parrot-balsam-2.tar.gz",
+      "sha256": "50B1DB0157FA868E184F556EDB7850166D6901B910AB5B451C1EB69043195279",
+      "archiveType": "tar.gz",
+      "installDirectory": "dependencies/common/gwtproject",
+      "sdkJars": {
+        "gwt/gwt-rstudio/gwt-dev.jar": "F002D15B146EAE49BEE7EEAAEC16AC320CDDC0216ABFC97CD3DC5ABCD73EB39D",
+        "gwt/gwt-rstudio/gwt-user.jar": "C7984F2E18787D6ED38BEC87B54753A0471683AC8390BCEA9E8346E095D7F904"
+      }
+    }
+  ],
+  "translationTool": {
+    "name": "Argos Translate",
+    "version": "1.11.0",
+    "model": "translate-en_zh-1_9.argosmodel",
+    "modelSHA256": "433E7C4F034D87FBE2353161E05F18646D7999452F801A4E1F0378522B9850AB",
+    "draftOnly": true
+  },
+  "baselineGwtStrongName": "7DD61F5BD9762221AC60447183C0A112",
+  "criticalFiles": {
+    "rstudio.exe": "C1896558BFA5AAE948B467DD964443C2F077BE3833A8EDB3BA23FB8CD451C468",
+    "resources/app/www/rstudio/rstudio.nocache.js": "3AE7F6B2FBA79848F765E7BD158EB28495F07C7851EF72F81FB3E7F4AA6D6D7E",
+    "resources/app/www/rstudio/7DD61F5BD9762221AC60447183C0A112.cache.js": "86A96D63429781BFD38F1B825F2E7890CD759E8D5D53696933E6BA1DA5AB48C8",
+    "resources/app/.webpack/main/index.js": "FCEBA74CFBF318DA79378808F64BC441B7C04E625FC6120A91FEB8F64D6A9319",
+    "resources/app/.webpack/main/native_modules/desktop.node": "B86196F02A6393726D5DB69A1F11B9CD537199696B9BD2EE7436677F8EF998D0",
+    "resources/app/.webpack/main/native_modules/dock.node": "8AA48AF95A3FFD9D81B8A78DFBD27CD1521D50C790A2DCD523BF8B84573FCFC6",
+    "resources/app/.webpack/main/native_modules/build/Release/unix_dgram.node": "B55CAFC70245A00385C9553B5DB82497C35683693BC63D28760555073C62E8E6",
+    "resources/app/.webpack/main/assets/locales/en.json": "C2F97B2284E315886B71BA159736A15D122A6135695E5BBAEDF7EF5AEAD0B808",
+    "resources/app/.webpack/renderer/assets/locales/en.json": "C2F97B2284E315886B71BA159736A15D122A6135695E5BBAEDF7EF5AEAD0B808",
+    "resources/app/resources/schema/user-prefs-schema.json": "7A3D64BD8D3DE1E6A48945E263D328FD93D33C62E29FF94BBB6F846A5060137C",
+    "resources/app/www/js/panmirror/panmirror.js": "6A3D916A67DAE90BD508EC643D79840D5C033156F11B69BCCED3C26BD86B1DFC",
+    "resources/app/resources/grid/DataViewer.js": "CFC334E39CA1C9688C36BC80EC7EC27F99391D6D2C9209436AFAE70B546768B6",
+    "resources/app/package.json": "CA5070DBBAAF9D3101AD3991171677A5704F55BE28E301326EF1A316C45FADE3",
+    "resources/app/bin/rsession.exe": "E5BD39A5712ED8FFC1AC2D7F57702B1B0D016F389E7984BE5D5CE43830F8A8B0",
+    "resources/app/.webpack/renderer/loading_window/index.js": "5D7C66EDFBD896D9E4A5717DBBAFA4C0A3BD287FF3BBD65B0C264838BD5E7F68",
+    "resources/app/.webpack/renderer/error_window/index.js": "75869E8605C577A082916736CACAA0F7403442B1BD4FC52F0D4A91DD74F07194",
+    "resources/app/.webpack/renderer/connect_window/index.js": "3B46CCAC6D680AF857A6778D9E0C7B5DA63F42361932EC1AD609AA472A5F31C9",
+    "resources/app/.webpack/renderer/choose_r/index.js": "A7690190FD280E80C2121E7D044D3DB3957F572AABE3D551D78F87B3FE5CDCC7"
+  },
+  "desktopArchiveUrl": "https://download1.rstudio.org/electron/windows/RStudio-2026.12.0-298.zip",
+  "desktopArchiveSha256": "008413736D077ADF5FAFF24BBD740F6DF132E3F888A28BB9538EF12160AE296F",
+  "desktopPackageLockSha256": "10B09E5E38694549EBEBB3A7686AC8F37562FF4CCE873B43901597B7BD7EECFF",
+  "npmVersion": "11.19.1",
+  "electronRendererPages": [
+    "loading_window",
+    "error_window",
+    "connect_window",
+    "choose_r"
+  ]
+}

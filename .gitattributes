@@ -3,3 +3,8 @@
 *.json text eol=lf
 *.md text eol=lf
 *.yml text eol=lf
+*.svg text eol=lf
+*.png binary
+*.jpg binary
+# Keep the versioned copies of upstream notices byte-identical.
+licenses/2026.12.0+298/** -text

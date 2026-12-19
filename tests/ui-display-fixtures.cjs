@@ -28,8 +28,11 @@ assert.match(dataTable, /WindowEx frame = frameEl.getContentWindow\(\);\s*setGri
 console.log('Data Viewer restore lifecycle PASS: missing window/document, ready target, Chinese injection, no timers, unchanged data.');
 // Execute actual display-only switch bodies, adapting Java method-call syntax only.
 function displayResolver(name, parameters) {
-  const body = keyboard.match(new RegExp('private static String '+name+'\\([^)]*\\)\\s*\\{([\\s\\S]*?)\\n   \\}'))[1];
-  return new Function(...parameters, 'labels', body.replace(/constants_\.(\w+)\(\)/g, 'labels["$1"]'));
+  const body = keyboard.match(new RegExp('(?:private|public) static String '+name+'\\([^)]*\\)\\s*\\{([\\s\\S]*?)\\n   \\}'))[1];
+  const resolve = new Function(...parameters, 'labels', 'locale', body
+    .replace(/constants_\.(\w+)\(\)/g, 'labels["$1"]')
+    .replace('!"zh_CN".equals(com.google.gwt.i18n.client.LocaleInfo.getCurrentLocale().getLocaleName())', 'locale !== "zh_CN"'));
+  return (...args) => resolve(...args, 'zh_CN');
 }
 const commandDisplay = displayResolver('shortcutCommandDisplay', ['id','fallback']);
 const scopeDisplay = displayResolver('shortcutScopeDisplay', ['scope']);
@@ -61,8 +64,27 @@ const statusStart = grid.indexOf('   var text = gridDisplay("showing"');
 const statusEnd = grid.indexOf('   if (textEl)', statusStart);
 const status = grid.slice(statusStart, statusEnd);
 assert.ok(statusStart >= 0 && statusEnd > statusStart);
+// The newer grid retains the absolute sort column even when hidden.
+const supportsHiding = grid.includes('var hiddenColumnsText = function(');
+if (supportsHiding) {
+  context.hiddenColumns = new Set();
+  for (const name of ['hiddenColumnsText','isColumnHidden','columnNameForAbs','updateSidebarHiddenState'])
+    loadFunction(name);
+  evaluate(grid.slice(grid.indexOf('var escapeHtml = function('), grid.indexOf('var showError = function(')));
+  const cell = '  A  B\t\r\n\\n<dbl> ';
+  assert.equal(context.escapeCellHtml(cell),
+    '  A  B<span class="escapedChar">\\t</span><span class="escapedChar">\\r</span><span class="escapedChar">\\n</span>\\n&lt;dbl&gt; ');
+  assert.equal(context.highlightSearchMatch(' All\tNA ', '\tNA', 4),
+    ' All<span class="searchMatch"><span class="escapedChar">\\t</span>NA</span> ');
+}
 evaluate(status, {first:1,last:11,activeRows:3386,filteredRows:3386,totalRows:3386,totalCols:2,visibleColumnRangeText:()=>''});
 assert.equal(context.text, '显示第 1 至 11 条，共 3,386 条记录，2 列');
+if (supportsHiding) {
+  context.hiddenColumns.add(1);
+  evaluate(status);
+  assert.equal(context.text, '显示第 1 至 11 条，共 3,386 条记录，2 列（已隐藏 1 列）');
+  context.hiddenColumns.clear();
+}
 evaluate(status, {first:0,last:0,activeRows:0,filteredRows:0,totalRows:5,totalCols:1});
 assert.match(context.text, /共 0 条记录.*筛选前共 5 条记录.*1 列/);
 const sample = {BCofLRet:0.05,CCofLRet:0.10,type:'<dbl>',Preference:'air_formatter_require_toml',Source:'project',Value:'true',text:'All',other:'NA'};
@@ -116,7 +138,11 @@ const boolContainer=element('div');context.renderColumnStats(boolContainer,{n_tr
 assert.deepEqual(boolContainer.children[0].children.map(row=>row.children[0].textContent),['TRUE','FALSE']);
 loadFunction('applySidebarEntryIndicators');
 const parts={'.sidebar-col-name':{textContent:'BCofLRet'},'.sidebar-pin-icon':element('span'),'.sidebar-sort-icon':element('span'),'.sidebar-filter-icon':element('span')};
-const entry={getAttribute:()=> '1',querySelector:key=>parts[key]};
+const entry={...element('div'),getAttribute:()=> '1',querySelector:key=>parts[key]};
+if (supportsHiding) {
+  parts['.sidebar-eye-icon']=element('button');
+  parts['.sidebar-col-header']=element('button');
+}
 Object.assign(context,{pinnedColumns:new Set(),sortColumn:1,sortDirection:'asc',cachedFilterValues:{},describeFilterValue:v=>v});
 context.applySidebarEntryIndicators(entry);
 assert.equal(parts['.sidebar-sort-icon'].title,'按列 BCofLRet 降序排序');
@@ -131,6 +157,33 @@ assert.equal(parts['.sidebar-filter-icon'].title,'已筛选：All');
 assert.equal(context.cachedFilterValues[1],'All');assert.equal(parts['.sidebar-col-name'].textContent,'BCofLRet');
 const sortBegin=grid.indexOf('   var sortText = "";');
 const sortEnd=grid.indexOf('   setSortStatus(sortText);',sortBegin)+'   setSortStatus(sortText);'.length;
+if (supportsHiding) {
+  const eye=parts['.sidebar-eye-icon'], header=parts['.sidebar-col-header'];
+  const toggle=element('button'), hiddenCount=element('span');
+  context.document.querySelector=key=>key.endsWith('-eye') ? toggle : hiddenCount;
+  context.updateSidebarHiddenState();
+  assert.equal(eye.title,'隐藏列');
+  assert.equal(eye.attrs['aria-label'],'隐藏列 BCofLRet');
+  assert.equal(toggle.title,'隐藏所有列');
+  context.hiddenColumns.add(1);
+  context.applySidebarEntryIndicators(entry);
+  context.updateSidebarHiddenState();
+  assert.equal(eye.attrs['aria-pressed'],'true');
+  assert.equal(eye.attrs['aria-label'],'显示列 BCofLRet');
+  assert.equal(header.attrs['aria-label'],'显示并滚动到列 BCofLRet');
+  assert.equal(toggle.title,'显示所有列');
+  assert.equal(hiddenCount.textContent,'（已隐藏 1 列）');
+  let result;
+  evaluate(grid.slice(sortBegin,sortEnd), {sortColumn:1,sortDirection:'desc',cols:[{col_name:'visible'}],
+    posForAbsColIndex:()=>-1,sidebarIndexByAbs:{1:0},sidebarListCols:[{col_name:'All'}],
+    columnNamesCache:['NA'],setSortStatus:text=>{result=text;}});
+  assert.equal(result,'排序依据：All（降序）');
+  context.sidebarIndexByAbs={};
+  assert.equal(context.columnNameForAbs(1),'NA');
+  assert.equal(context.columnNameForAbs(2),'第 2 列');
+  assert.deepEqual([...context.hiddenColumns],[1]);
+  context.hiddenColumns.clear();
+}
 for(const [direction,display] of [['asc','升序'],['desc','降序']]) {
   let result;
   evaluate(grid.slice(sortBegin,sortEnd),{sortColumn:1,sortDirection:direction,cols:[{col_name:'BCofLRet'}],posForAbsColIndex:()=>0,setSortStatus:text=>{result=text;}});
@@ -140,9 +193,19 @@ context.hideSidebarHelp=()=>{};loadFunction('buildSidebarHelpOverlay');
 const help=context.buildSidebarHelpOverlay();
 function allText(node){return String(node.textContent||'')+ (node.children||[]).map(allText).join('\n');}
 const helpText=allText(help);
+if (supportsHiding) {
+  assert.match(helpText,/列的可见性/);
+  assert.match(helpText,/按 H/);
+  assert.doesNotMatch(helpText,/Visibility|eye icon/);
+}
 for(const heading of ['列摘要','列标题','迷你图','摘要行','筛选','详细统计'])assert.ok(helpText.includes(heading),heading);
 assert.ok(helpText.includes('有限数值'));assert.ok(helpText.includes('按需计算'));assert.ok(!helpText.includes('Column summaries'));
 context.window.rstudioDisplayMessages={};
+if (supportsHiding) {
+  context.hiddenColumns.add(1);
+  assert.equal(context.hiddenColumnsText(),' (1 hidden)');
+  assert.ok(allText(context.buildSidebarHelpOverlay()).includes('Visibility'));
+}
 const englishStats=element('div');context.renderColumnStats(englishStats,statistics,'numeric');
 assert.equal(englishStats.children[0].children[0].children[0].textContent,'Unique');
 assert.ok(allText(context.buildSidebarHelpOverlay()).includes('Column summaries'));
