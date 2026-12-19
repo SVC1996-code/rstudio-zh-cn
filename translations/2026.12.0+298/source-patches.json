@@ -247,8 +247,8 @@
   },
   {
     "path": "src/cpp/session/resources/schema/user-prefs-schema.json",
-    "find": "\"enum\": [\"en\", \"fr\"]",
-    "replace": "\"enum\": [\"en\", \"fr\", \"zh_CN\"]",
+    "find": "\"enum\": [\"en\", \"fr\"],\n            \"default\": \"en\"",
+    "replace": "\"enum\": [\"en\", \"fr\", \"zh_CN\"],\n            \"default\": \"zh_CN\"",
     "expectedOccurrences": 1
   },
   {

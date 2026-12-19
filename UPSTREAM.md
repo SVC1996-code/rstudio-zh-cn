@@ -1,11 +1,13 @@
 # Upstream and modification record
 
-## Unpublished local preview for RStudio 2026.12.0+298
+## December release for RStudio 2026.12.0+298
 
+- [Download and installation](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN) · [Project source](https://github.com/SVC1996-code/rstudio-zh-cn/tree/v2026.12.0%2B298-zh_CN) · [Checksum](https://github.com/SVC1996-code/rstudio-zh-cn/releases/download/v2026.12.0%2B298-zh_CN/SHA256SUMS.txt).
+- The localized copy defaults to Simplified Chinese and retains an explicit language preference. The Windows installer can also retrieve the pinned official archive from Posit after the user selects the download option.
 - The [Parrot Balsam release notes](https://docs.posit.co/ide/news/#rstudio-2026.12.0) correspond to tag `v2026.12.0+298`, commit `ba18049ddc46b417fa0fb7e08c5ff9ac10ba9438`. The [version manifest](translations/2026.12.0+298/version.json) pins the Windows ZIP, source tree, build tools, desktop lockfile and original files.
 - GWT, Electron main and the four localized startup windows are rebuilt from the registered sources. The patch omits native modules, preload scripts and the main browser window. The Data Viewer source patch retains the startup restoration checks.
 - The Panmirror revision `4a7db79d3620d1008e5b7b93ffa932885ef3411a` is pinned from `release/rstudio-parrot-balsam`. The Windows archive omits the source map. The unmodified build must match the entire official JavaScript file before applying the [registered patches](translations/2026.12.0+298/panmirror-source.json). The generated map stays in the build directory.
-- License and notice records are in [licenses](licenses/README.md). Preview retrieval and build details are in [SOURCE](SOURCE) and [maintenance instructions](docs/maintenance.md).
+- License and notice records are in [licenses](licenses/README.md). Release provenance and build details are in [SOURCE](SOURCE) and [maintenance instructions](docs/maintenance.md).
 
 ## Published upstream for RStudio 2026.09.0+174
 
@@ -16,13 +18,13 @@
 - The table ID preservation patch is still necessary in this upstream; it preserves document-save behavior, not merely translated text.
 - Multi-column zoom/restore pane invisibility reproduced twice in unmodified official 2026.09.0+174. No pane-state behavior patch was added; restarting restores visibility.
 
-## Current published assets
+## September release files
 
-Release: [v2026.09.0+174-zh_CN-r3](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.09.0%2B174-zh_CN-r3).
+Release: [September 2026 Simplified Chinese patch](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.09.0%2B174-zh_CN-r3).
 Project source: [fixed release tag](https://github.com/SVC1996-code/rstudio-zh-cn/tree/v2026.09.0%2B174-zh_CN-r3); the ZIP SOURCE records its resolved commit.
 ZIP: `RStudio-2026.09.0+174-zh_CN-r3.zip`; digest in release `SHA256SUMS.txt`.
 r3 fixes the r2 localization regression during Data Viewer startup restoration with explicit window/document guards. This is not an upstream RStudio defect. Translations, command IDs, bindings, scopes, user data and R types are unchanged. Upstream revisions and the r1 portable installer are retained.
-Retrieve that tag and the current pinned upstream sources and locked dependencies for Corresponding Source.
+Retrieve that tag and the September upstream sources and locked dependencies for Corresponding Source.
 
 Historical r2 remains pinned to `9720f6a406e02217ca7c650e2d1d5c603c179611`; its known Data Viewer restore defect is fixed in r3, without replacing r2 assets. Historical r1 remains pinned to `88442a3226d06b154628fdaf2b2656e5e5de02e7`; the original 2026.09 Release remains pinned to `be462ae9001ef16a9576ba48b4dacedb8a2629b7`, with tested frontend implementation `9b12933c3de49d0a44fbd8f73eebc93aa6105f05`. No historical source association is retargeted to r3.
 

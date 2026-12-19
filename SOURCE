@@ -2,9 +2,21 @@ This repository provides source for the unofficial RStudio Simplified Chinese
 localization: locale resources, source patches/additions, build/install scripts,
 validation and documentation.
 
-Unpublished local preview for RStudio Desktop 2026.12.0+298
-===========================================================
-The local working tree contains the preview changes. No release tag is assigned.
+December release for RStudio Desktop 2026.12.0+298
+==================================================
+Release: v2026.12.0+298-zh_CN
+Release URL: https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN
+Project source: https://github.com/SVC1996-code/rstudio-zh-cn/tree/v2026.12.0%2B298-zh_CN
+ZIP: RStudio-2026.12.0+298-zh_CN.zip
+ZIP SHA-256: B4415954FD428EE637271C7397A939E90FEAD08E2DB5502186323B6DEF0A6138
+
+The distributed frontend uses the source at project commit
+27c046fbdeb0263d728daf45780008c1890819d7 with the source-patches.json
+supplied in the ZIP. The release tag contains that exact registry and the
+installer source. The sole change to the reviewed frontend sets the default
+interface language of the localized copy to Simplified Chinese. Explicit
+language choices are preserved.
+
 RStudio v2026.12.0+298 at ba18049ddc46b417fa0fb7e08c5ff9ac10ba9438
 https://codeload.github.com/rstudio/rstudio/zip/refs/tags/v2026.12.0%2B298
 SHA-256 CF599E2DFB6812B2890FD09BBFC0E71BE2E80691F9B1F28FAA4BB268C3ADC449
@@ -14,16 +26,17 @@ SHA-256 8A70B5BCF9DDA0DB0617773BF48D1BF309663C4C699CE21C3D9555DC796A0A81
 The unmodified build matches the complete Windows panmirror.js SHA-256
 6A3D916A67DAE90BD508EC643D79840D5C033156F11B69BCCED3C26BD86B1DFC.
 See translations/2026.12.0+298, licenses/2026.12.0+298, src, tests,
-packaging/portable, packaging/New-PreviewPackage.ps1 and docs/maintenance.md.
-No historical release is associated with these local changes.
+packaging/portable, packaging/release, packaging/Package.Files.ps1,
+packaging/New-ReleasePackage.ps1 and docs/maintenance.md.
 
-Current published frontend patch:
+September release for RStudio Desktop 2026.09.0+174
+===================================================
 Release: v2026.09.0+174-zh_CN-r3
 Release URL: https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.09.0%2B174-zh_CN-r3
 Project source (fixed release tag; resolve to its target commit):
 https://github.com/SVC1996-code/rstudio-zh-cn/tree/v2026.09.0%2B174-zh_CN-r3
 ZIP: RStudio-2026.09.0+174-zh_CN-r3.zip
-ZIP SHA-256: see the release SHA256SUMS.txt.
+ZIP SHA-256: 9E7C68652557039FF2AC11DB2A42DF82353A5C953D607C32C98CBDFC3305C1CD
 The ZIP SOURCE records the resolved release target commit. A tracked source file
 cannot contain its own enclosing commit hash. r3 adds Data Viewer restore
 window/document guards without changing translated content, and retains the

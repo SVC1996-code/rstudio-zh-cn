@@ -1,0 +1,45 @@
+RStudio 简体中文版  ·  Windows 2026.12.0+298
+
+先安装 R。已经能在 RStudio 里运行 R 代码，就可以跳过这一步。
+如果还没安装 R，请到 https://cran.r-project.org/bin/windows/base/ 下载。
+
+怎么安装
+
+1. 保存工作并退出 RStudio。右键点击中文补丁 ZIP，选“全部解压”。
+2. 打开解压后的文件夹，双击“双击安装.cmd”。请保留旁边的 files 文件夹。
+3. 找到对应的原版后，点“安装中文版”。完成后点“打开中文版”。
+
+没找到原版？
+
+可以直接点“下载并安装”。安装程序会从 Posit 下载 2026.12.0+298 的官方 ZIP
+（约 508 MB），检查文件后安装，完成后清理临时文件。请预留约 4 GB 空间。
+下载不便时，也可以点“选择原版”，选择官方版的 rstudio.exe 或下面这个 ZIP。
+https://download1.rstudio.org/electron/windows/RStudio-2026.12.0-298.zip
+不要选择中文补丁 ZIP。已有对应原版时无需联网下载，安装盘请预留约 2 GB。
+
+下次怎么打开？
+
+双击桌面上的“RStudio 中文版 2026.12”。旧快捷方式仍会打开旧版。
+如果没有创建快捷方式，双击中文版文件夹中的 rstudio.exe。
+默认位置为 %LOCALAPPDATA%\Programs\RStudio-2026.12.0+298-zh_CN
+如果安装位置已经存在，请选择其他位置，安装程序不会覆盖已有文件。
+
+打开后还是英文？
+
+中文版默认使用简体中文，之前手动选过的语言会优先保留。
+打开 Tools → Global Options → General → Advanced，滚动到底部。
+在 User Interface Language 中选 Simplified Chinese (简体中文)，点击 OK。
+想换回英文，打开“工具 → 全局选项 → 常规 → 高级”，将“用户界面语言”改为英语。
+
+如何卸载？
+
+先保存工作并退出中文版，移走存放在中文版文件夹里的个人文件。
+只删除安装时新建的中文版文件夹和对应快捷方式。原版、R 和程序包都可以保留。
+
+本包是社区维护的非官方汉化补丁，不含 R 或完整的 RStudio，与 Posit 无隶属关系。
+请从项目的 GitHub 发布页下载，对照 SHA256SUMS.txt 核验文件。
+安装使用 Windows 自带的 PowerShell 5.1 或 PowerShell 7，无需另装工具。
+启动器仅对本次安装进程使用 ExecutionPolicy Bypass，不更改个人或系统执行策略。
+公司或学校管理的电脑请遵循所在单位的规定。
+源码和许可见 files 下的 SOURCE、NOTICE、LICENSE 和 licenses 文件夹。
+反馈问题可访问 https://github.com/SVC1996-code/rstudio-zh-cn/issues

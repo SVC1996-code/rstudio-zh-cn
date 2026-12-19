@@ -129,6 +129,7 @@ try {
         Check ($process.ExitCode -eq 0 -and $stdout -match "HOST=$major") "CMD host $major and spaced/Unicode path ($stderr)"
         $process.Dispose()
     }
+    & (Join-Path $PSScriptRoot 'Test-ReleaseInstaller.ps1')
     Write-Host "Portable installer regression passed: $script:passed checks; PowerShell $($PSVersionTable.PSVersion)."
 } finally {
     $resolved = [IO.Path]::GetFullPath($root)

@@ -623,6 +623,22 @@ try {
 
 if ($Version -eq '2026.12.0+298') {
     try {
+        $schemaPath = 'src/cpp/session/resources/schema/user-prefs-schema.json'
+        $schema = $effectiveSource[$schemaPath] | ConvertFrom-Json
+        $ui = $schema.properties.ui_language
+        if ($ui.default -cne 'zh_CN' -or ($ui.enum -join ',') -cne 'en,fr,zh_CN') {
+            throw 'The localized copy must default to Chinese and retain the English and French choices.'
+        }
+        # The installer must never need to edit a user's preferences.
+        $official = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $SourceRoot $schemaPath) | ConvertFrom-Json
+        $official.properties.ui_language.default = 'zh_CN'
+        $official.properties.ui_language.enum = @('en','fr','zh_CN')
+        if (($schema | ConvertTo-Json -Depth 40 -Compress) -cne ($official | ConvertTo-Json -Depth 40 -Compress)) {
+            throw 'Unexpected changes to other RStudio defaults.'
+        }
+        Add-Result 'Simplified Chinese default' $true 'Only the UI language choices and default differ from upstream.'
+    } catch { Add-Result 'Simplified Chinese default' $false $_.Exception.Message }
+    try {
         $node=(Get-Command node -ErrorAction Stop).Source
         & $node (Join-Path $PSScriptRoot 'package-display-fixtures.cjs') $SourceRoot $translationRoot
         if ($LASTEXITCODE -ne 0) { throw 'Add-in or profvis display checks failed.' }

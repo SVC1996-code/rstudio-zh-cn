@@ -1,9 +1,10 @@
 # 更新日志
 
-## 2026.12.0+298 · 预览
+## 2026 年 12 月版 · 2026.12.0+298
 
-**适用于 Windows 版 RStudio Desktop 2026.12.0+298 的中文补丁尚未发布。** 可以先看[中文界面截图](README.md#新版预览)，或[查看已发布的版本](https://github.com/SVC1996-code/rstudio-zh-cn/releases)。
+[下载 12 月版](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN) · [查看中文界面](README.md#界面预览) · [安装说明](docs/installation.md#安装-12-月版)
 
+- 完整解压后，找到 `双击安装.cmd` 并双击打开。找不到对应版本时，可从 Posit 下载原版。中文版默认使用简体中文，之前手动选过的语言会保留。
 - 补齐部分插件命令和性能分析报告的中文提示，保留函数名、文件名和采样数据。
 - 区分了 Markdown 的“源代码”模式和 R 的“运行脚本”命令。环境窗格里的数据框摘要、图形尺寸设置、Git 行内更改和 Julia 等界面也补充了译文。
 - 补充可视化编辑器里搜索、链接、图片属性、引用和文献类型等提示。调整 R Markdown 选项的显示文字时，保留文档中保存的选项值。
@@ -18,66 +19,62 @@
 - 补充 Git 工作树、编辑器顶层标记和环境窗格对象摘要的显示译文，保留对象内容和排序依据。按大小写分别校验 Git 和 SVN 的差异提示键。
 - 保留数据查看器恢复保护，适配隐藏列和列索引。继续区分 R Markdown 的显示名与 YAML 值，保留可视化编辑器的表格引用 ID。
 - 中文版检测到“交叉引用”与“重启 R”的快捷键冲突时，隐藏交叉引用的快捷键提示，保留原有按键绑定。
-- 可视化编辑器按上游 npm 锁文件构建，先核对未修改的脚本与官方文件，再应用汉化补丁。详见[维护说明](docs/maintenance.md#202612-本地预览)。
+- 可视化编辑器按上游 npm 锁文件构建，先核对未修改的脚本与官方文件，再应用汉化补丁。详见[维护说明](docs/maintenance.md#12-月版的构建与测试)。
 
 </details>
 
 ### 此前的措辞调整
 
-- 优化现有简体中文界面的措辞与术语一致性。
-- 修正部分旧译文中的语义错误和直译表达，并统一 Profile/Profiler、Workbench、Git 状态、R Notebook、Knit、Presentation、Lockfile 等显示术语。
-- 不涉及功能行为、命令身份、用户数据或内部格式变化。
+- 统一了性能分析、Git 状态、R Notebook、演示文稿和锁文件等界面的说法，改正了一些容易误解的直译。
 
-## 2026-09-16 — v2026.09.0+174-zh_CN-r3
+## 2026 年 9 月版 · 2026.09.0+174
 
-- 修复 r2 中启动恢复 Data Viewer 标签页时可能出现白屏的本地化回归。
-- 内嵌窗口尚未初始化时显示注入执行过早；新增 window/document 存在检查，无轮询或异常吞噬。
-- 验证新建与重启恢复 Data Viewer 均正常，不改变翻译内容、用户数据或 RStudio 内部 ID。
+[下载 9 月版](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.09.0%2B174-zh_CN-r3) · [安装说明](docs/installation.md#安装-9-月版)
 
-## 2026-09-16 — v2026.09.0+174-zh_CN-r2
+### 9 月 16 日 · 修复重启白屏
 
-- 扩充 Keyboard Shortcuts 中文显示名，补充 Workbench 命令及范围名称中文。
-- 完善 Data Viewer 状态、统计、排序、筛选、固定列和摘要帮助等中文。
-- 保持 command ID、快捷键绑定、内部 scope、用户数据及 R 类型标识不变。
-- 保留 r1 的 Windows PowerShell 5.1 支持和双击安装体验。
+- 修复了退出时保留数据查看器标签页，下次启动可能白屏的问题。现在重新打开 RStudio 时可以正常恢复表格。
 
-## 2026-09-15 — v2026.09.0+174-zh_CN-r1
+### 9 月 16 日 · 数据查看器和快捷键
 
-- 不改变汉化前端内容，主要改进普通用户安装体验。
-- 支持 Windows PowerShell 5.1 / PowerShell 7，无需另外安装 PowerShell 7；双击 CMD 即可安装。
-- 自动检测官方 RStudio，支持手动选择目录、更改安装位置，以及可选启动和当前用户桌面快捷方式。
-- 保留版本、关键文件和 patch SHA 严格校验，不覆盖原版或已有目标目录。
+- 补全了键盘快捷键列表里的命令名称和适用范围。
+- 数据查看器的筛选、排序、固定列和统计摘要有了更多中文提示。表格里的数据、列名和类型标记保持原样。
+- 如果你装的是这次更新，建议下载上方修复白屏后的 9 月版。
 
-## 2026-09-13 — v2026.09.0+174-zh_CN
+### 9 月 15 日 · 支持双击安装
 
-- 适配 RStudio 2026.09.0+174 Autumn Hawkbit，继续支持 GWT / Electron / Panmirror。
-- 新增 editor split / administrator-managed Assistant 等界面翻译。
-- Panmirror 固定到 `828ae28e53b796fb95a33bd7f3c7c109e0709649`；继续保留表格 reference ID 保存行为修复。
-- 修复 Pane Layout extra Source column 预览中的英文 Source。
-- 完善 New R Markdown 的“文档 / 演示文稿”及主要 guidance 文案；内部 ID / YAML 保持不变。
-- 旧版 2026.08.1+195 继续保留。
-- 已知上游行为：多 Source 列连续 zoom/restore 后部分 pane 可能暂时不可见；官方原版可复现，重启可恢复，本项目未修改该行为。
+- 完整解压后，双击安装文件就能开始。可以直接使用 Windows 自带的 PowerShell。
+- 安装时会查找对应的原版，也能手动选择位置。安装完成后可以创建桌面快捷方式，或直接打开中文版。
+- 安装前会核对版本和文件，保留原版及已有文件夹。
 
-## 2026-09-12 — v2026.08.1+195-zh_CN
+### 9 月 13 日 · 首次发布
 
-- 发布正式前端补丁包 `RStudio-2026.08.1+195-zh_CN.zip`，不包含完整 RStudio。
-- 完善导入、窗格、无障碍标签、对话框、项目、VCS 与程序包等界面本地化，修复 Source/Console compact 标题。
-- 本地化 R Markdown 模板与选项显示，保持内部值和 YAML 标识。
-- 从固定源码重建 Visual Editor / Panmirror，完善动态命令、Citation、Cross Reference、Emoji 和 Unicode 界面，保留英文关键词搜索。
-- **文档保存行为修复：** 保留表格原始 ID 的 Pandoc AST/DOM 往返，避免 Visual 保存后丢失表格引用目标；不是纯翻译修改。
+- 适配 RStudio 2026.09.0+174，补充分栏编辑和助手设置里的中文提示。
+- 修正了窗格预览里的英文标题，完善了新建 R Markdown 文档、演示文稿时的选项说明。
+- 在可视化编辑器里保存文档时，继续保留表格的引用标识。
+- 使用多列编辑器时，连续放大、还原窗格后，部分窗格可能暂时消失。9 月官方原版也会出现这个现象，保存工作后重启即可恢复。
 
-## 2026-09-01 — RStudio Simplified Chinese Localization 2026.08.1+195 RC1
+## 2026 年 8 月版 · 2026.08.1+195
 
-- 发布首个公开 GitHub Release，tag 为 `v2026.08.1+195-zh-cn-rc1`。
-- 提供严格锁定 RStudio Desktop `2026.08.1+195` 的前端补丁 ZIP 和独立安装脚本，不重新分发完整 RStudio。
-- 完成最终 Release ZIP 的独立安装验证和核心 smoke test；repository validation 12/12 PASS。
-- 修复 CI 中单行 `git ls-remote` 输出被 PowerShell 当作标量后仅解析首字符的问题。
+[下载 8 月版](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.08.1%2B195-zh_CN) · [安装说明](docs/installation.md#安装-8-月版)
 
-## v2026.08.1-zh.1
+### 9 月 12 日 · 正式发布
 
-- 首个候选版本，锁定 RStudio `2026.08.1+195` 与提交 `8d474bc4`。
-- 新增 GWT `_zh_CN.properties` 和 Electron `zh-CN.json` official locale 资源。
-- 通过精确 source patches 接入语言选项和少量原先硬编码的显示文本。
-- 只重编译 GWT/Electron 前端，保留官方原生程序。
-- 增加统一 workspace/path 配置、版本与哈希拒绝策略、repository validation 和候选运行测试。
-- PowerShell 7 作为公开构建和 CI 基线。
+- 提供适用于 RStudio 2026.08.1+195 的 Windows 中文补丁。安装时需要已有的官方原版。
+- 完善了导入数据、窗格、无障碍标签、项目、版本控制和程序包等界面的中文显示。
+- 补充了 R Markdown 模板、可视化编辑器里的引用、交叉引用、表情和特殊字符等选项的中文提示。搜索时仍可用英文关键词。
+- 修复了用可视化编辑器保存文档后，表格引用可能失效的问题。
+
+### 9 月 1 日 · 早期试用
+
+- 在 GitHub 首次提供[试用版](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.08.1%2B195-zh-cn-rc1)，通过了安装、启动和 12 项仓库检查。
+- 修正了自动检查中读取版本信息时可能只读到第一个字符的问题。
+
+<details>
+<summary>早期开发记录</summary>
+
+- 8 月版基于 RStudio `2026.08.1+195` 的提交 `8d474bc4`。中文资源采用 GWT 的 `_zh_CN.properties` 和 Electron 的 `zh-CN.json`，另在源码中加入语言选项并补充原先写在代码里的界面文字。
+- 只重新编译界面部分，保留官方原生程序。构建和自动检查使用 PowerShell 7，包含路径、原版文件和安装结果检查。
+- 各版本的上游源码、编辑器版本和文件校验值保存在 [SOURCE](SOURCE) 和 [来源记录](UPSTREAM.md) 中。
+
+</details>

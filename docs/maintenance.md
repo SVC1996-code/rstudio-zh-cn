@@ -2,11 +2,11 @@
 
 面向贡献者与版本维护者。下载安装请看[安装说明](installation.md)，已发布版本的来源见 [SOURCE](../SOURCE) 和 [UPSTREAM.md](../UPSTREAM.md)。
 
-[12 月版预览](#202612-本地预览) · [9 月版翻译目录](translation-catalog.md) · [12 月版语言资源](../translations/2026.12.0%2B298/upstream/) · [更新日志](../CHANGELOG.md)
+[12 月版的构建与测试](#12-月版的构建与测试) · [9 月版翻译目录](translation-catalog.md) · [12 月版语言资源](../translations/2026.12.0%2B298/upstream/) · [更新日志](../CHANGELOG.md)
 
-## 2026.12 本地预览
+## 12 月版的构建与测试
 
-本轮适配 Windows RStudio Desktop 2026.12.0+298（Parrot Balsam），暂未发布。先从 `translations/2026.12.0+298/version.json` 的 `desktopArchiveUrl` 获取官方 ZIP，核对 `desktopArchiveSha256` 和 Posit 签名，再将原版放入全新的隔离工作区。以下示例在仓库根目录使用 PowerShell 7。工具目录按版本区分，避免覆盖 9 月版的工具锁。若使用 `config/paths.local.psd1`，请按其中的根目录设置各路径。
+[12 月版](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN)适用于 Windows RStudio Desktop 2026.12.0+298（Parrot Balsam）。先从 `translations/2026.12.0+298/version.json` 的 `desktopArchiveUrl` 获取官方 ZIP，核对 `desktopArchiveSha256` 和 Posit 签名，再将原版放入全新的隔离工作区。以下示例在仓库根目录使用 PowerShell 7。工具目录按版本区分，避免覆盖 9 月版的工具锁。若使用 `config/paths.local.psd1`，请按其中的根目录设置各路径。
 
 ```powershell
 $v = '2026.12.0+298'
@@ -35,7 +35,7 @@ $installer = Join-Path "$reports\trial" "RStudio-$v-zh_CN-preview\Install-RStudi
 - GWT 使用 `2.13.1-parrot-balsam-2`。校验 SDK 文件后才写入上游要求的版本标记。属性键和来源记录按大小写区分，分别检查 Git 和 SVN 的差异提示。Markdown 的“源代码”模式与“运行脚本”使用不同的键。环境窗格只翻译 RStudio 生成的数据框和大对象摘要，保留原始内容与排序键。
 - Electron 使用 Node 24.22.3、npm 11.19.1 和固定的 Desktop 依赖锁。四个启动窗口把词库编进脚本，所以 Forge 同时编译主进程和渲染进程。补丁只提取登记的窗口入口，保留原版预加载脚本、主窗口及原生模块。通过登记的源码补丁填入与官方构建一致的 `build-info.ts` 信息。`tests/electron-build-info.cjs` 将整个版本信息对象与官方脚本比较，阻止开发版占位数据进入预览。构建和安装后均执行 `tests/electron-renderer-locales.cjs`，检查 `zh_CN`、`zh-CN`、`en`、`fr`。
 - 可视化编辑器使用第 2 版来源登记表。官方 Windows 版没有附带 source map。先在固定的 Quarto 提交上运行 `npm ci --ignore-scripts --no-audit --no-fund`，不加补丁构建 `panmirror.js` 并逐字节核对官方文件的 SHA-256。通过后再应用登记的补丁，运行契约与类型检查并重建。生成的 map 只保留在构建目录。第 1 版登记表仍沿用下文的 Yarn 和 source map 核验。
-- 在英文界面选择 Tools → Global Options → General → Advanced，在底部的 User Interface Language 选择 Simplified Chinese (简体中文) 并确认。切回英文时，依次选择“工具 → 全局选项 → 常规 → 高级 → 用户界面语言”。
+- 12 月版默认使用简体中文，已有的手动语言选择会保留。在英文界面选择 Tools → Global Options → General → Advanced，在底部的 User Interface Language 选择 Simplified Chinese (简体中文) 并确认。切回英文时，依次选择“工具 → 全局选项 → 常规 → 高级 → 用户界面语言”。
 - 可视化编辑器的补充译文由 VisualModePanmirrorContext 调用 GWT 资源。保留会写入文档的默认内容、检索关键词和技术标识。Windows 下默认 Ctrl+Shift+F10 会重启 R。中文版在检测到快捷键冲突时只隐藏“交叉引用”的快捷键提示，验证入口使用“插入 → 交叉引用”。保留原始绑定和命令标识。
 - 试用时隔离 `RSTUDIO_CONFIG_HOME`、`RSTUDIO_DATA_HOME`、Electron 用户数据和 R 用户目录。本机 Windows 版 R 4.6.1 的 `RSTUDIO_WHICH_R` 应指向与 `R.dll` 同目录的 `bin\x64\R.exe`。检查切换语言、恢复数据查看器、图形尺寸、Git 工作树、R Markdown 选项以及可视化编辑器保存后的 `tbl-` 引用。
 
@@ -46,14 +46,31 @@ $installer = Join-Path "$reports\trial" "RStudio-$v-zh_CN-preview\Install-RStudi
 - RStudio 的性能分析窗口嵌入由 profvis 生成的 HTML。已登记的 `ProfvisDisplay.java` 在简体中文窗口加载后，借助 `ViewsSourceConstants` 处理已知控件的文字和标题。它只在同源的 profvis 组件中工作。数据表首次创建和调用详情更新时要再次处理，避免观察整棵文档或扫描源码内容。空白页、尚未加载的窗口、不同来源的文档及未知控件保留原状。保留 R 程序包、原始分析文件和单独导出的网页。
 - `tests/package-display-fixtures.cjs` 在 12 月版仓库测试中运行。实机复核使用 profvis 0.4.0，分别检查带源码和不带源码的结果，打开选项、切换数据表、选择不同调用，确认函数名和文件名不变。候选检查还会校验实际编译产物中的关键译文。
 
-## 9 月已发布版本的打包方式
+### 12 月版安装包
 
-Release portable installer 兼容 Windows PowerShell 5.1+；开发/build scripts 仍以 PowerShell 7 为基线。用户安装入口源码在 `packaging/portable/`，由 `packaging/New-UserPackage.ps1` 从已验收且锁定 SHA 的正式 ZIP 复用许可材料，并用 `-PatchRoot` 指定的已验证 r3 前端补丁打包。
+`packaging/New-ReleasePackage.ps1` 只在本地整理 Windows 安装包。它会核对本次选定的构建清单、版本、源码补丁和默认语言。重新构建后，先复核实际产物及来源，再更新脚本里的校验值。不要直接使用预览版的 ZIP。
+
+在仓库根目录用 PowerShell 7 执行以下命令。沿用上文的 `$reports`，将 `$patch` 指向已核对的那份补丁，输出位置应当还不存在。
+
+```powershell
+$patch = Join-Path $reports 'patch'
+$package = .\packaging\New-ReleasePackage.ps1 -PatchRoot $patch -OutputDirectory "$reports\package"
+Get-FileHash -LiteralPath $package.Zip -Algorithm SHA256
+Get-Content -LiteralPath "$reports\package\SHA256SUMS.txt"
+```
+
+只准备 ZIP 和 `SHA256SUMS.txt` 两个附件。完整解压，确认顶层只有 `双击安装.cmd`、`安装说明.txt` 和 `files`。用隔离目录分别测试自动识别原版、选择官方 ZIP 和从 Posit 下载。检查取消、安装目录冲突和快捷方式重名时的处理。安装器不会写入用户的语言设置。请分别用空白配置和原有英文配置启动，确认默认显示中文、手动选择的语言仍然保留。
+
+在 Windows PowerShell 5.1 和 PowerShell 7 中分别运行 `tests/Test-PortableInstaller.ps1`，其中会调用 `tests/Test-ReleaseInstaller.ps1`。安装后继续用上文的候选检查脚本和界面复核清单验收。打包脚本不会创建标签或上传附件。
+
+## 9 月版的打包方式
+
+9 月版安装器支持 Windows PowerShell 5.1 和 PowerShell 7，开发和构建脚本使用 PowerShell 7。安装入口源码在 `packaging/portable/`。`packaging/New-UserPackage.ps1` 复用 9 月首次发布的 ZIP 内的许可材料，用 `-PatchRoot` 指定已验证的前端补丁。历史标签和附件名保留原样，见 [SOURCE](../SOURCE)。
 
 打包示例（PowerShell 7；输出目录必须尚不存在）：
 
 ```powershell
-./packaging/New-UserPackage.ps1 -BaseZip './RStudio-2026.09.0+174-zh_CN.zip' -PatchRoot './validated-r3/patch' -OutputDirectory './package-r3'
+./packaging/New-UserPackage.ps1 -BaseZip './RStudio-2026.09.0+174-zh_CN.zip' -PatchRoot './validated-september/patch' -OutputDirectory './package-september'
 ```
 
 `tests/Test-PortableInstaller.ps1` 在 Windows PowerShell 5.1 和 PowerShell 7 分别运行严格安装/拒绝 fixtures；CI 不下载完整 RStudio。真实 Release ZIP 仍须在无 pwsh 的进程环境完成交互安装和 R session smoke。CMD 仅在安装子进程使用 ExecutionPolicy Bypass，以处理下载的未签名脚本，不更改持久执行策略。

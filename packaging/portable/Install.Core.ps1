@@ -19,7 +19,8 @@ param(
     [string]$SourcePath,
     [string]$DestinationPath,
     [string]$PatchRoot,
-    [string]$ReportPath
+    [string]$ReportPath,
+    [hashtable]$ProgressState
 )
 
 
@@ -119,7 +120,9 @@ $createdStage = $false
 try {
     New-Item -ItemType Directory -Path (Split-Path -Parent $DestinationPath) -Force | Out-Null
     $createdStage = $true
+    if ($ProgressState) { $ProgressState.Message = '正在复制 RStudio，原版文件会保留…' }
     Copy-Item -LiteralPath $SourcePath -Destination $stage -Recurse -Force
+    if ($ProgressState) { $ProgressState.Message = '正在安装并核对中文界面…' }
     foreach ($entry in $resourceEntries) {
         $relative = ([string]$entry.Path).Replace('/', '\')
         $patchFile = Join-Path $PatchRoot $relative
@@ -132,6 +135,7 @@ try {
         }
     }
 
+    if ($ProgressState) { $ProgressState.Message = '正在完成安装…' }
     $embeddedManifest = [ordered]@{
         project = 'rstudio-zh-cn'
         status = 'CANDIDATE_REVIEW_REQUIRED'
