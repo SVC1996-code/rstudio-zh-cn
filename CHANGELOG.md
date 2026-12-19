@@ -2,16 +2,21 @@
 
 ## 2026 年 12 月版 · 2026.12.0+298
 
-[下载 12 月版](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN) · [查看中文界面](README.md#界面预览) · [安装说明](docs/installation.md#安装-12-月版)
+[下载 12 月版补丁](https://github.com/SVC1996-code/rstudio-zh-cn/releases/download/v2026.12.0%2B298-zh_CN/RStudio-2026.12.0%2B298-zh_CN.zip) · [安装步骤](docs/installation.md#安装-12-月版) · [发布说明](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN)
 
-- 完整解压后，找到 `双击安装.cmd` 并双击打开。找不到对应版本时，可从 Posit 下载原版。中文版默认使用简体中文，之前手动选过的语言会保留。
-- 补齐部分插件命令和性能分析报告的中文提示，保留函数名、文件名和采样数据。
+- 现在可以直接双击安装。电脑上还没有对应的 RStudio 时，安装程序可以帮你下载原版。
+- 第一次打开默认显示简体中文。如果你以前手动选过语言，会保留原来的选择。
+- 补充了可视化编辑器、环境窗格、插件菜单、性能分析报告和启动窗口里的中文提示。
+
+[查看中文界面](README.md#界面预览)
+
+<details>
+<summary>更多翻译调整和检查记录</summary>
+
 - 区分了 Markdown 的“源代码”模式和 R 的“运行脚本”命令。环境窗格里的数据框摘要、图形尺寸设置、Git 行内更改和 Julia 等界面也补充了译文。
 - 补充可视化编辑器里搜索、链接、图片属性、引用和文献类型等提示。调整 R Markdown 选项的显示文字时，保留文档中保存的选项值。
 - 选择 R 版本、连接会话、检查更新或启动遇到问题时，能看到更多中文提示。
-
-<details>
-<summary>本次适配和检查细节</summary>
+- 统一了性能分析、Git 状态、R Notebook、演示文稿和锁文件等界面的说法，改正了一些容易误解的直译。
 
 - 适配 Parrot Balsam 的 GWT 和 Electron 资源。通过 Electron Forge 重建加载、连接、启动错误和选择 R 窗口，保留英语、法语以及两种简体中文语言标识。
 - 新增 `clipr` 两条剪贴板命令和 `renv` 的“嵌入锁文件”译文，可按中文或英文原名搜索。加宽插件名称列，补齐插件浏览器、命令面板和快捷键列表的显示。修复快捷键范围和命令面板类别因前导空格漏译的问题。
@@ -23,13 +28,16 @@
 
 </details>
 
-### 此前的措辞调整
-
-- 统一了性能分析、Git 状态、R Notebook、演示文稿和锁文件等界面的说法，改正了一些容易误解的直译。
-
 ## 2026 年 9 月版 · 2026.09.0+174
 
-[下载 9 月版](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.09.0%2B174-zh_CN-r3) · [安装说明](docs/installation.md#安装-9-月版)
+[下载 9 月版补丁](https://github.com/SVC1996-code/rstudio-zh-cn/releases/download/v2026.09.0%2B174-zh_CN-r3/RStudio-2026.09.0%2B174-zh_CN-r3.zip) · [安装步骤](docs/installation.md#安装-9-月版) · [发布说明](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.09.0%2B174-zh_CN-r3)
+
+- 修复了退出时开着数据查看器，下次启动可能白屏的问题。如果遇到过白屏，请重新下载上面的 9 月版。
+- 补全了快捷键列表和数据查看器里的中文提示。
+- 解压后可以双击安装，也可以创建桌面快捷方式。
+
+<details>
+<summary>9 月版各次更新</summary>
 
 ### 9 月 16 日 · 修复重启白屏
 
@@ -39,7 +47,6 @@
 
 - 补全了键盘快捷键列表里的命令名称和适用范围。
 - 数据查看器的筛选、排序、固定列和统计摘要有了更多中文提示。表格里的数据、列名和类型标记保持原样。
-- 如果你装的是这次更新，建议下载上方修复白屏后的 9 月版。
 
 ### 9 月 15 日 · 支持双击安装
 
@@ -54,9 +61,17 @@
 - 在可视化编辑器里保存文档时，继续保留表格的引用标识。
 - 使用多列编辑器时，连续放大、还原窗格后，部分窗格可能暂时消失。9 月官方原版也会出现这个现象，保存工作后重启即可恢复。
 
+</details>
+
 ## 2026 年 8 月版 · 2026.08.1+195
 
-[下载 8 月版](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.08.1%2B195-zh_CN) · [安装说明](docs/installation.md#安装-8-月版)
+[下载 8 月版补丁](https://github.com/SVC1996-code/rstudio-zh-cn/releases/download/v2026.08.1%2B195-zh_CN/RStudio-2026.08.1%2B195-zh_CN.zip) · [安装步骤](docs/installation.md#安装-8-月版) · [发布说明](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.08.1%2B195-zh_CN)
+
+- 补充了导入数据、项目、程序包和可视化编辑器等界面的中文提示。
+- 修复了用可视化编辑器保存文档后，表格引用可能失效的问题。
+
+<details>
+<summary>8 月版发布和试用记录</summary>
 
 ### 9 月 12 日 · 正式发布
 
@@ -70,11 +85,12 @@
 - 在 GitHub 首次提供[试用版](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.08.1%2B195-zh-cn-rc1)，通过了安装、启动和 12 项仓库检查。
 - 修正了自动检查中读取版本信息时可能只读到第一个字符的问题。
 
-<details>
-<summary>早期开发记录</summary>
+### 早期开发记录
 
 - 8 月版基于 RStudio `2026.08.1+195` 的提交 `8d474bc4`。中文资源采用 GWT 的 `_zh_CN.properties` 和 Electron 的 `zh-CN.json`，另在源码中加入语言选项并补充原先写在代码里的界面文字。
 - 只重新编译界面部分，保留官方原生程序。构建和自动检查使用 PowerShell 7，包含路径、原版文件和安装结果检查。
 - 各版本的上游源码、编辑器版本和文件校验值保存在 [SOURCE](SOURCE) 和 [来源记录](UPSTREAM.md) 中。
 
 </details>
+
+[返回项目首页](https://github.com/SVC1996-code/rstudio-zh-cn) · [所有版本](https://github.com/SVC1996-code/rstudio-zh-cn/releases)

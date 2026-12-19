@@ -1,13 +1,33 @@
-# Upstream and modification record
+# 版本来源与修改记录
+
+中文补丁以 RStudio 官方版本为基础，主要修改界面文字和语言设置。原生程序 `rstudio.exe` 和 `rsession` 保持原样。
+
+| 版本 | RStudio 原版 | 中文补丁 | 项目源码 |
+| --- | --- | --- | --- |
+| 12 月版 | 2026.12.0+298 | [发布说明](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN) | [查看源码](https://github.com/SVC1996-code/rstudio-zh-cn/tree/v2026.12.0%2B298-zh_CN) |
+| 9 月版 | 2026.09.0+174 | [发布说明](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.09.0%2B174-zh_CN-r3) | [查看源码](https://github.com/SVC1996-code/rstudio-zh-cn/tree/v2026.09.0%2B174-zh_CN-r3) |
+| 8 月版 | 2026.08.1+195 | [发布说明](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.08.1%2B195-zh_CN) | [查看源码](https://github.com/SVC1996-code/rstudio-zh-cn/tree/8a4e749ecbf370145617c8efe1953a15862046c1) |
+
+[安装指南](docs/installation.md) · [源码获取方法](SOURCE) · [许可和声明](licenses/README.md) · [维护说明](docs/maintenance.md)
+
+下方保留各版本的英文原始记录，包括源码版本、文件校验值和实际修改范围。
+
+<details>
+<summary>12 月版 · RStudio 与可视化编辑器</summary>
 
 ## December release for RStudio 2026.12.0+298
 
-- [Download and installation](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN) · [Project source](https://github.com/SVC1996-code/rstudio-zh-cn/tree/v2026.12.0%2B298-zh_CN) · [Checksum](https://github.com/SVC1996-code/rstudio-zh-cn/releases/download/v2026.12.0%2B298-zh_CN/SHA256SUMS.txt).
+- [Release notes and downloads](https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN) · [Project source](https://github.com/SVC1996-code/rstudio-zh-cn/tree/v2026.12.0%2B298-zh_CN) · [Checksum](https://github.com/SVC1996-code/rstudio-zh-cn/releases/download/v2026.12.0%2B298-zh_CN/SHA256SUMS.txt).
 - The localized copy defaults to Simplified Chinese and retains an explicit language preference. The Windows installer can also retrieve the pinned official archive from Posit after the user selects the download option.
 - The [Parrot Balsam release notes](https://docs.posit.co/ide/news/#rstudio-2026.12.0) correspond to tag `v2026.12.0+298`, commit `ba18049ddc46b417fa0fb7e08c5ff9ac10ba9438`. The [version manifest](translations/2026.12.0+298/version.json) pins the Windows ZIP, source tree, build tools, desktop lockfile and original files.
 - GWT, Electron main and the four localized startup windows are rebuilt from the registered sources. The patch omits native modules, preload scripts and the main browser window. The Data Viewer source patch retains the startup restoration checks.
 - The Panmirror revision `4a7db79d3620d1008e5b7b93ffa932885ef3411a` is pinned from `release/rstudio-parrot-balsam`. The Windows archive omits the source map. The unmodified build must match the entire official JavaScript file before applying the [registered patches](translations/2026.12.0+298/panmirror-source.json). The generated map stays in the build directory.
 - License and notice records are in [licenses](licenses/README.md). Release provenance and build details are in [SOURCE](SOURCE) and [maintenance instructions](docs/maintenance.md).
+
+</details>
+
+<details>
+<summary>9 月版 · 原版来源、白屏修复和历史文件</summary>
 
 ## Published upstream for RStudio 2026.09.0+174
 
@@ -28,6 +48,11 @@ Retrieve that tag and the September upstream sources and locked dependencies for
 
 Historical r2 remains pinned to `9720f6a406e02217ca7c650e2d1d5c603c179611`; its known Data Viewer restore defect is fixed in r3, without replacing r2 assets. Historical r1 remains pinned to `88442a3226d06b154628fdaf2b2656e5e5de02e7`; the original 2026.09 Release remains pinned to `be462ae9001ef16a9576ba48b4dacedb8a2629b7`, with tested frontend implementation `9b12933c3de49d0a44fbd8f73eebc93aa6105f05`. No historical source association is retargeted to r3.
 
+</details>
+
+<details>
+<summary>8 月版 · 原版来源、可视化编辑器和历史文件</summary>
+
 ## Historical 2026.08 upstream
 
 - Project: RStudio IDE
@@ -39,18 +64,6 @@ Historical r2 remains pinned to `9720f6a406e02217ca7c650e2d1d5c603c179611`; its 
 - Upstream license: GNU Affero General Public License version 3
 
 The upstream COPYING and third-party NOTICE files for this exact source are preserved under `licenses/`.
-
-## Project-authored material
-
-The PowerShell orchestration, repository validation, project documentation, path configuration, translation review metadata format, and CI configuration in this repository were authored for `rstudio-zh-cn`.
-
-## Derivative and modified upstream material
-
-- `translations/<version>/upstream/**/*_zh_CN.properties` translates and follows the key structure of upstream English/French GWT locale resources.
-- `translations/<version>/upstream/**/zh-CN.json` translates and follows the key structure of the upstream Electron locale.
-- `source-patches.json` describes exact changes to upstream Java, properties, XML, TypeScript, and schema files needed to register the locale or route hardcoded user-visible text through i18n.
-- `source-additions.json` registers the project-maintained `RmdTemplateDisplayNames.java` overlay. The R Markdown display contract and tests preserve internal fields, choice values and YAML identifiers while routing display labels through locale resources.
-- Compiled frontend assets are non-source forms produced from the corresponding pinned source and registered modifications. Native `rstudio.exe` and `rsession` are not rebuilt or modified.
 
 ## Panmirror in the historical 2026.08 localization
 
@@ -81,3 +94,22 @@ The published [2026.08.1+195 RC1](https://github.com/SVC1996-code/rstudio-zh-cn/
 The historical 2026.08 Release's Corresponding Source is obtained from its exact project target commit, the pinned RStudio and Panmirror sources above, and their locked dependencies. The locale, source registries, build scripts and dependency retrieval instructions are retained; see [SOURCE](SOURCE) and [maintenance instructions](docs/maintenance.md). Preserve all applicable upstream copyrights, licenses and notices. Review the actual dependency set for each distribution; existing RStudio notices do not alone establish coverage of every rebuilt dependency. These records are not a final legal conclusion.
 
 No claim is made over RStudio, Posit, third-party names, or upstream code beyond the rights granted by their applicable licenses. Modified files are identified by repository history, source registries, build reports, and version metadata. No complete RStudio distribution or upstream source checkout is included in this repository.
+
+</details>
+
+<details>
+<summary>项目自行编写的内容和对原版的修改</summary>
+
+## Project-authored material
+
+The PowerShell orchestration, repository validation, project documentation, path configuration, translation review metadata format, and CI configuration in this repository were authored for `rstudio-zh-cn`.
+
+## Derivative and modified upstream material
+
+- `translations/<version>/upstream/**/*_zh_CN.properties` translates and follows the key structure of upstream English/French GWT locale resources.
+- `translations/<version>/upstream/**/zh-CN.json` translates and follows the key structure of the upstream Electron locale.
+- `source-patches.json` describes exact changes to upstream Java, properties, XML, TypeScript, and schema files needed to register the locale or route hardcoded user-visible text through i18n.
+- `source-additions.json` registers the project-maintained `RmdTemplateDisplayNames.java` overlay. The R Markdown display contract and tests preserve internal fields, choice values and YAML identifiers while routing display labels through locale resources.
+- Compiled frontend assets are non-source forms produced from the corresponding pinned source and registered modifications. Native `rstudio.exe` and `rsession` are not rebuilt or modified.
+
+</details>
