@@ -15,14 +15,21 @@ function New-ReleaseShortcut {
     if (-not $Desktop -or -not [IO.Directory]::Exists($Desktop)) { throw '没有找到桌面文件夹。' }
     if ($Version -notmatch '^(\d{4}\.\d{2})\.\d+\+\d+$') { throw '无法确定快捷方式名称。' }
     $name = 'RStudio 中文版 ' + $Matches[1]
-    $shell = New-Object -ComObject WScript.Shell
-    $temporary = Join-Path $Desktop ('.rstudio-' + [guid]::NewGuid().ToString('N') + '.lnk')
+    # WScript.Shell converts link paths to the current Windows code page.
+    # Use the shell folder's Unicode interface for both paths. Create the
+    # temporary item exclusively before entering the cleanup block.
+    $shell = New-Object -ComObject Shell.Application
+    $folder = $shell.NameSpace($Desktop)
+    $filename = '.rstudio-' + [guid]::NewGuid().ToString('N') + '.lnk'
+    $temporary = Join-Path $Desktop $filename
+    $executable = Join-Path $DestinationPath 'rstudio.exe'
+    [IO.File]::Open($temporary, 'CreateNew', 'Write', 'None').Dispose()
     try {
-        $link = $shell.CreateShortcut($temporary)
-        $link.TargetPath = Join-Path $DestinationPath 'rstudio.exe'
+        $link = $folder.ParseName($filename).GetLink
+        $link.Path = $executable
         $link.WorkingDirectory = $DestinationPath
-        $link.IconLocation = $link.TargetPath + ',0'
-        $link.Save()
+        $link.SetIconLocation($executable, 0)
+        $link.Save($temporary)
         for ($i = 1; $i -le 99; $i++) {
             $suffix = if ($i -eq 1) { '' } else { " ($i)" }
             $path = Join-Path $Desktop ($name + $suffix + '.lnk')

@@ -31,17 +31,34 @@ try {
     Write-Utf8File $legacy 'existing shortcut'
     $savedHash = Get-Sha256 $legacy
     $linkPath = New-ReleaseShortcut -DestinationPath $app -Version $manifest.productVersion -Desktop $stage
-    $shell = New-Object -ComObject WScript.Shell
-    $shortcut = $shell.CreateShortcut($linkPath)
-    # WScript expands 8.3 aliases in TargetPath but not in WorkingDirectory.
-    $end = Join-Path (Split-Path -Leaf $testRoot) '程序 空格\rstudio.exe'
-    Assert-ReleaseTest ($shortcut.TargetPath.EndsWith($end) -and $shortcut.WorkingDirectory -eq $app -and
-        (Get-Sha256 $shortcut.TargetPath) -eq (Get-Sha256 (Join-Path $app 'rstudio.exe'))) 'Shortcut opens the new copy'
+    # Read through the Windows shell rather than the ANSI-only scripting host.
+    # The runner's temp path may be a short alias, so compare the relative
+    # path and the resolved executable rather than the raw parent spelling.
+    $shell = New-Object -ComObject Shell.Application
+    function Assert-TrialLink([string]$Path, [string]$TargetFolder, [string]$Case) {
+        $folder = $shell.NameSpace([IO.Path]::GetDirectoryName($Path))
+        $target = $folder.ParseName([IO.Path]::GetFileName($Path)).GetLink
+        $tail = Join-Path (Split-Path -Leaf $testRoot) (Split-Path -Leaf $TargetFolder)
+        $expected = Join-Path $TargetFolder 'rstudio.exe'
+        Assert-ReleaseTest ($target.Path.EndsWith((Join-Path $tail 'rstudio.exe')) -and
+            $target.WorkingDirectory.EndsWith($tail) -and
+            (Get-Sha256 $target.Path) -eq (Get-Sha256 $expected)) $Case
+    }
+    Assert-TrialLink $linkPath $app 'Shortcut opens the new copy'
     Assert-ReleaseTest ((Split-Path -Leaf $linkPath) -ceq 'RStudio 中文版 2026.12.lnk') 'Versioned desktop name'
     $before = Get-Sha256 $linkPath
     $next = New-ReleaseShortcut -DestinationPath $app -Version $manifest.productVersion -Desktop $stage
     Assert-ReleaseTest ($linkPath -ne $next -and $before -eq (Get-Sha256 $linkPath)) 'Keep any existing December shortcut'
     Assert-ReleaseTest ($savedHash -eq (Get-Sha256 $legacy)) 'Keep September shortcut'
+    # These names also exercise Unicode paths on Chinese-language Windows.
+    $otherApp = Join-Path $testRoot '程序 हिन्दी'
+    $otherDesktop = Join-Path $testRoot '桌面 ภาษาไทย'
+    [IO.Directory]::CreateDirectory($otherApp) | Out-Null
+    [IO.Directory]::CreateDirectory($otherDesktop) | Out-Null
+    Copy-Item -LiteralPath (Join-Path $app 'rstudio.exe') -Destination $otherApp
+    $otherLink = New-ReleaseShortcut -DestinationPath $otherApp -Version $manifest.productVersion -Desktop $otherDesktop
+    Assert-TrialLink $otherLink $otherApp 'Unicode target and desktop survive a different system code page'
+    Assert-ReleaseTest (@(Get-ChildItem -LiteralPath $otherDesktop -Force).Count -eq 1) 'No temporary link left on desktop'
     $zip = Join-Path $testRoot 'wrong.zip'
     Write-Utf8File $zip 'wrong file'
     $out = Join-Path $testRoot 'extracted'

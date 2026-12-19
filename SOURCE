@@ -8,7 +8,7 @@ Release: v2026.12.0+298-zh_CN
 Release URL: https://github.com/SVC1996-code/rstudio-zh-cn/releases/tag/v2026.12.0%2B298-zh_CN
 Project source: https://github.com/SVC1996-code/rstudio-zh-cn/tree/v2026.12.0%2B298-zh_CN
 ZIP: RStudio-2026.12.0+298-zh_CN.zip
-ZIP SHA-256: B4415954FD428EE637271C7397A939E90FEAD08E2DB5502186323B6DEF0A6138
+ZIP SHA-256: BAFF2114B55D7754D960B811B01B913532E883694D80FC34D16B6D92F421729E
 
 The distributed frontend uses the source at project commit
 27c046fbdeb0263d728daf45780008c1890819d7 with the source-patches.json
