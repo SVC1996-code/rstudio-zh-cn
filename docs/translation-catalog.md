@@ -2,7 +2,7 @@
 
 英文教程里写的 **Tools → Global Options**，在中文版就是 **工具 → 全局选项**。想查别的词，打开[完整对照表](translation-lookup.md)，按 **Ctrl + F** 搜英文或中文。
 
-[常用操作](#常用操作) · [同一个词在不同地方](#同一个词在不同地方) · [12 月版新增和调整](#12-月版新增和调整) · [按功能查词](#按功能查词)
+[常用操作](#常用操作) · [同一个词在不同地方](#同一个词在不同地方) · [本版新增和调整](#本版新增和调整) · [按功能查词](#按功能查词)
 
 ## 常用操作
 
@@ -29,19 +29,11 @@
 | Home | 选择文件时，回到自己的文件夹 | 主目录 |
 | Home | 查看帮助时，回到帮助首页 | 主页 |
 
-## 12 月版新增和调整
+<a name="12-月版新增和调整"></a>
 
-从 9 月版换到 12 月版后，你可能会注意到这几处变化。
+## 本版新增和调整
 
-| 位置 | 英文 | 9 月版 | 12 月版 |
-| --- | --- | --- | --- |
-| 选择文件 | Home | 主页 | 主目录 |
-| 可视化编辑器 | Any… | 任意… | 快速插入… |
-| 可视化编辑器 | Citation… | 引用… | 文献引用… |
-| 可视化编辑器 | Figure / Image… | 图 / 图像… | 插图或图片… |
-| 调试 | Rerun with Debug | 使用调试重新运行 | 在调试模式下重新运行 |
-
-点开分类查看新增和改过的译文。表里的数字、文件名和版本号仅作示例，“…”表示省略的内容。
+点开分类，查看 **2026 年 12 月版** 新增和调整的译文。表里的数字、文件名和版本号仅作示例，“…”表示省略的内容。
 
 <details>
 <summary><strong>环境和数据查看器</strong>　Hide column → 隐藏列</summary>
@@ -582,7 +574,7 @@
 | RStudio desktop options were reset | 已重置 RStudio 桌面版选项 |
 | RStudio is already quitting or switching projects. Wait for that to finish, then try again. | RStudio 正在退出或切换项目。请等待操作完成后重试。 |
 | RStudio Pro License Status | RStudio Pro 许可证状态 |
-| RStudio 2026.12.0 is now available (you're using 2026.09.0) | RStudio 2026.12.0 现已可用（当前版本为 2026.09.0） |
+| RStudio 2026.12.0 is now available (you're using …) | RStudio 2026.12.0 现已可用（当前版本为 …） |
 | RStudio 2026.12.0 was not installed. | 未安装 RStudio 2026.12.0。 |
 | R was found at … but failed to start. | 已在 … 找到 R，但启动失败。 |
 | Terminated by signal: … | 进程因信号 … 终止 |
@@ -803,7 +795,7 @@
 
 ## 按功能查词
 
-点击分类就能跳到完整表里的对应位置。还在用 8 月版或 9 月版？可以查[旧版用词](translation-lookup.md#8-月和-9-月版的用词)。
+点击分类，直接跳到完整对照表里的对应位置。
 
 | 按用途查找 | 直接跳到 |
 | --- | --- |
