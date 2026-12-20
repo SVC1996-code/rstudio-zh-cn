@@ -6,7 +6,7 @@
 
 ## 修改翻译
 
-[12 月版翻译文件](../translations/2026.12.0%2B298/upstream/) · [9 月版翻译目录（纯文本，约 1 MB）](https://raw.githubusercontent.com/SVC1996-code/rstudio-zh-cn/main/docs/translation-catalog.md)
+[界面中英对照表](translation-catalog.md) · [12 月版翻译文件](../translations/2026.12.0%2B298/upstream/)
 
 1. 按版本找到对应的 `_zh_CN.properties` 或 `zh-CN.json`。先应用源码补丁，再对照英文原文修改。
 2. 只改用户看到的文字。保留占位符、引号、换行、快捷键和格式，避免改变代码、数据或写入文档的值。

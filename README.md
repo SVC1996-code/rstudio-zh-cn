@@ -34,6 +34,8 @@
 
 ![12 月版中文界面。左侧是鸢尾花数据和统计摘要，右侧是三种鸢尾花的花瓣长度与宽度散点图](assets/rstudio-zh-cn-main.png)
 
+跟着英文教程操作时，可以查[界面中英对照表](docs/translation-catalog.md)。
+
 ## 常见问题
 
 **已经装了 RStudio，还要再下载吗？**<br>
