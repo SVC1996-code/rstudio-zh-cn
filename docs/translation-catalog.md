@@ -650,7 +650,7 @@
 | --- | --- |
 | Enable the Julia console (experimental) | 启用 Julia 控制台（实验性） |
 | Whether the Console can run Julia, through the JuliaConnectoR package. When set, Julia scripts and Julia chunks run in the Console's Julia. | 是否允许控制台通过 JuliaConnectoR 程序包运行 Julia。启用后，Julia 脚本和 Julia 代码块将使用控制台中的同一个 Julia 会话。 |
-| Whether to load Vim key mappings from ~/.rstudio-vimrc, ~/.vimrc, or $XDG_CONFIG_HOME/vim/vimrc when Vim editor keybindings are enabled. | 启用 Vim 键位绑定时，是否从 ~/.rstudio-vimrc、~/.vimrc 或 $XDG_CONFIG_HOME/vim/vimrc 加载 Vim 键位映射。 |
+| Whether to load Vim key mappings from `~/.rstudio-vimrc`, `~/.vimrc`, or `$XDG_CONFIG_HOME/vim/vimrc` when Vim editor keybindings are enabled. | 启用 Vim 键位绑定时，是否从 `~/.rstudio-vimrc`、`~/.vimrc` 或 `$XDG_CONFIG_HOME/vim/vimrc` 加载 Vim 键位映射。 |
 
 **帮助和教程**
 

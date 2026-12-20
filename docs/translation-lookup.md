@@ -1995,7 +1995,7 @@ Zotero libraries to insert citations from. → 用于插入引用的 Zotero 库�
 | Whether to flush saved files all the way to physical storage so that write failures (such as a full disk or an exceeded quota) are reported rather than silently lost. Disabling this can improve save performance on slow or networked filesystems, at the risk of not detecting some failed writes. | 是否将保存的文件完全刷新到物理存储，以报告磁盘已满或配额超限等写入失败，而不是静默丢失。禁用可提高慢速或网络文件系统的保存性能，但可能无法检测某些写入失败。 |
 | Whether to generate a warning if a variable is used without being defined in the current scope. | 是否在使用当前作用域中未定义的变量时发出警告。 |
 | Whether to ignore appearance settings (such as the editor theme) configured at the project level, always using the global settings instead. | 是否忽略项目级别配置的外观设置（如编辑器主题），始终改用全局设置。 |
-| Whether to load Vim key mappings from ~/.rstudio-vimrc, ~/.vimrc, or &#36;XDG_CONFIG_HOME/vim/vimrc when Vim editor keybindings are enabled. | 启用 Vim 键位绑定时，是否从 ~/.rstudio-vimrc、~/.vimrc 或 &#36;XDG_CONFIG_HOME/vim/vimrc 加载 Vim 键位映射。 |
+| Whether to load Vim key mappings from `~/.rstudio-vimrc`, `~/.vimrc`, or `$XDG_CONFIG_HOME/vim/vimrc` when Vim editor keybindings are enabled. | 启用 Vim 键位绑定时，是否从 `~/.rstudio-vimrc`、`~/.vimrc` 或 `$XDG_CONFIG_HOME/vim/vimrc` 加载 Vim 键位映射。 |
 | Whether to move deleted files to the system Trash/Recycle Bin instead of permanently deleting them. | 是否将删除的文件移到系统废纸篓或回收站，而不是永久删除。 |
 | Whether to restore the last version of R used by the project in RStudio Pro and RStudio Workbench. | 是否在 RStudio Pro 和 RStudio Workbench 中恢复项目上次使用的 R 版本。 |
 | Whether to save the position of the cursor when a file is closed, restore it when the file is opened. | 是否在关闭文件时保存光标位置，并在重新打开文件时恢复。 |
@@ -2932,7 +2932,7 @@ variable → 变量\
 vector → 向量\
 When to use auto-completion for R code in the RStudio code editor. → 何时在 RStudio 代码编辑器中为 R 代码使用自动补全。\
 When triggered → 触发时\
-When triggered (&#36;, ::) → 触发时（&#36;、::）\
+When triggered (`$`, `::`) → 触发时（`$`、`::`）\
 YAML key → YAML 键\
 YAML value → YAML 值
 
